@@ -1,12 +1,20 @@
 import React, { useState, useEffect } from "react";
-import API from "../utils/api";
-import { FaPlus, FaEdit, FaTrash, FaTimes, FaSave, FaFilePdf, FaBriefcase } from "react-icons/fa";
+import API, { getAssetUrl } from "../utils/api";
+import { FaPlus, FaEdit, FaTrash, FaTimes, FaSave, FaFilePdf, FaBriefcase, FaTrophy } from "react-icons/fa";
+
+const EXPERIENCE_TYPES = ["Work", "Internship"];
+const TECHNICAL_CATEGORIES = [
+  "Networking & Cybersecurity",
+  "Web Development & Programming"
+];
+const WORK_MODES = ["Remote", "On-Site", "Hybrid"];
 
 const ExperienceEditor = () => {
   const [experiences, setExperiences] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState({ text: "", isError: false });
+  const [filterType, setFilterType] = useState("All");
 
   // Form / Modal States
   const [showModal, setShowModal] = useState(false);
@@ -16,14 +24,16 @@ const ExperienceEditor = () => {
     role: "",
     duration: "",
     description: "",
-    type: "Remote"
+    type: "Remote",
+    experienceType: "Work",
+    category: "Networking & Cybersecurity",
+    responsibilities: "",
+    technologies: "",
+    achievements: ""
   });
   const [certificateFile, setCertificateFile] = useState(null);
   const [certificatePreview, setCertificatePreview] = useState("");
 
-  const types = ["Remote", "On-Site", "Hybrid"];
-
-  // Fetch experiences
   useEffect(() => {
     fetchExperiences();
   }, []);
@@ -47,7 +57,12 @@ const ExperienceEditor = () => {
       role: "",
       duration: "",
       description: "",
-      type: "Remote"
+      type: "Remote",
+      experienceType: filterType === "Work" || filterType === "Internship" ? filterType : "Work",
+      category: "Networking & Cybersecurity",
+      responsibilities: "",
+      technologies: "",
+      achievements: ""
     });
     setCertificateFile(null);
     setCertificatePreview("");
@@ -61,10 +76,15 @@ const ExperienceEditor = () => {
       role: exp.role || "",
       duration: exp.duration || "",
       description: exp.description || "",
-      type: exp.type || "Remote"
+      type: exp.type || "Remote",
+      experienceType: exp.experienceType || "Internship",
+      category: exp.category || "Web Development & Programming",
+      responsibilities: Array.isArray(exp.responsibilities) ? exp.responsibilities.join("\n") : "",
+      technologies: Array.isArray(exp.technologies) ? exp.technologies.join(", ") : "",
+      achievements: exp.achievements || ""
     });
     setCertificateFile(null);
-    setCertificatePreview(exp.certificateUrl ? `https://arasuportfolio.onrender.com${exp.certificateUrl}` : "");
+    setCertificatePreview(exp.certificateUrl ? getAssetUrl(exp.certificateUrl) : "");
     setShowModal(true);
   };
 
@@ -88,12 +108,26 @@ const ExperienceEditor = () => {
     setSaving(true);
     setMessage({ text: "", isError: false });
 
+    const responsibilitiesList = formData.responsibilities
+      .split("\n")
+      .map((item) => item.trim())
+      .filter(Boolean);
+    const technologiesList = formData.technologies
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+
     const data = new FormData();
     data.append("company", formData.company);
     data.append("role", formData.role);
     data.append("duration", formData.duration);
     data.append("description", formData.description);
     data.append("type", formData.type);
+    data.append("experienceType", formData.experienceType);
+    data.append("category", formData.category);
+    data.append("responsibilities", JSON.stringify(responsibilitiesList));
+    data.append("technologies", JSON.stringify(technologiesList));
+    data.append("achievements", formData.achievements);
 
     if (certificateFile) {
       data.append("certificate", certificateFile);
@@ -138,6 +172,11 @@ const ExperienceEditor = () => {
     }
   };
 
+  const filteredExperiences =
+    filterType === "All"
+      ? experiences
+      : experiences.filter((exp) => (exp.experienceType || "Internship") === filterType);
+
   if (loading) {
     return (
       <div className="h-[50vh] flex items-center justify-center">
@@ -162,10 +201,12 @@ const ExperienceEditor = () => {
       )}
 
       {/* Header */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap justify-between items-center gap-4">
         <div>
           <h3 className="text-xl font-bold text-white dark:text-gray-900">Manage Experience</h3>
-          <p className="text-gray-400 dark:text-gray-600 text-xs mt-1">Configure your professional timeline and certificates</p>
+          <p className="text-gray-400 dark:text-gray-600 text-xs mt-1">
+            Manage Work & Internship entries across technical categories
+          </p>
         </div>
         <button
           onClick={handleOpenAddModal}
@@ -175,26 +216,52 @@ const ExperienceEditor = () => {
         </button>
       </div>
 
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {["All", ...EXPERIENCE_TYPES].map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            onClick={() => setFilterType(tab)}
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold border transition ${
+              filterType === tab
+                ? "bg-yellow-400 dark:bg-blue-600 text-gray-950 dark:text-white border-yellow-400 dark:border-blue-600"
+                : "bg-gray-900 dark:bg-white text-gray-400 dark:text-gray-600 border-gray-800 dark:border-gray-200 hover:border-gray-700"
+            }`}
+          >
+            {tab === "All" ? "All Entries" : `${tab} Experience`}
+          </button>
+        ))}
+      </div>
+
       {/* List / Timeline display */}
-      {experiences.length === 0 ? (
+      {filteredExperiences.length === 0 ? (
         <div className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl p-12 text-center text-gray-500 dark:text-gray-400 dark:shadow-md">
           No experience records found. Click "Add Experience" to start.
         </div>
       ) : (
         <div className="space-y-4">
-          {experiences.map((exp) => (
+          {filteredExperiences.map((exp) => (
             <div
               key={exp._id}
               className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 hover:border-yellow-400/30 dark:hover:border-blue-500/30 transition dark:shadow-md"
             >
               <div className="space-y-2 flex-1 min-w-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gray-950 dark:bg-gray-50 flex items-center justify-center text-yellow-400 dark:text-blue-600 border border-gray-800 dark:border-gray-200 shadow">
+                  <div className="w-10 h-10 rounded-xl bg-gray-950 dark:bg-gray-50 flex items-center justify-center text-yellow-400 dark:text-blue-600 border border-gray-800 dark:border-gray-200 shadow flex-shrink-0">
                     <FaBriefcase />
                   </div>
                   <div>
-                    <h4 className="text-md font-bold text-white dark:text-gray-800 leading-snug">{exp.role}</h4>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">{exp.company}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4 className="text-md font-bold text-white dark:text-gray-800 leading-snug">{exp.role}</h4>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-yellow-400/15 dark:bg-blue-50 text-yellow-400 dark:text-blue-600 border border-yellow-400/30 dark:border-blue-200">
+                        {exp.experienceType || "Internship"}
+                      </span>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-800 dark:bg-gray-100 text-gray-300 dark:text-gray-700">
+                        {exp.category || "Web Development & Programming"}
+                      </span>
+                    </div>
+                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{exp.company}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
@@ -203,13 +270,37 @@ const ExperienceEditor = () => {
                   <span>{exp.duration}</span>
                 </div>
                 {exp.description && (
-                  <p className="text-xs text-gray-400 dark:text-gray-650 leading-relaxed max-w-2xl">{exp.description}</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-600 leading-relaxed max-w-2xl">{exp.description}</p>
+                )}
+                {Array.isArray(exp.responsibilities) && exp.responsibilities.length > 0 && (
+                  <ul className="list-disc list-inside text-xs text-gray-400 dark:text-gray-600 space-y-0.5">
+                    {exp.responsibilities.map((r, i) => (
+                      <li key={i}>{r}</li>
+                    ))}
+                  </ul>
+                )}
+                {exp.achievements && (
+                  <p className="flex items-center gap-1.5 text-xs text-yellow-400/90 dark:text-blue-600">
+                    <FaTrophy className="text-[11px]" /> {exp.achievements}
+                  </p>
+                )}
+                {Array.isArray(exp.technologies) && exp.technologies.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {exp.technologies.map((tech, i) => (
+                      <span
+                        key={i}
+                        className="text-[10px] font-semibold bg-gray-800 dark:bg-gray-100 text-yellow-400 dark:text-blue-600 px-2 py-0.5 rounded border border-gray-700/50 dark:border-gray-200"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
               <div className="flex items-center gap-3 self-end md:self-auto">
                 {exp.certificateUrl && (
                   <a
-                    href={`https://arasuportfolio.onrender.com${exp.certificateUrl}`}
+                    href={getAssetUrl(exp.certificateUrl)}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-2 text-xs bg-gray-950 dark:bg-gray-100 hover:bg-gray-800 dark:hover:bg-gray-200 border border-gray-800 dark:border-gray-200 hover:border-gray-700 dark:hover:border-gray-300 text-gray-300 dark:text-gray-700 font-semibold py-2 px-4 rounded-xl transition"
@@ -243,7 +334,6 @@ const ExperienceEditor = () => {
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
           <div className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative animate-fadeIn">
-            {/* Close Button */}
             <button
               onClick={() => setShowModal(false)}
               className="absolute top-4 right-4 text-gray-400 dark:text-gray-500 hover:text-white dark:hover:text-gray-800 p-2 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition"
@@ -255,24 +345,66 @@ const ExperienceEditor = () => {
               {editId ? "Edit Experience Details" : "Add Experience"}
             </h4>
 
-            <form onSubmit={handleFormSubmit} className="space-y-5">
-              {/* Role Title */}
+            <form onSubmit={handleFormSubmit} className="space-y-4">
+              {/* Experience Type & Technical Category */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                    Experience Type
+                  </label>
+                  <select
+                    name="experienceType"
+                    value={formData.experienceType}
+                    onChange={handleChange}
+                    className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
+                  >
+                    {EXPERIENCE_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t} Experience
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                    Technical Category
+                  </label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
+                  >
+                    {TECHNICAL_CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Designation / Role Title */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Role Title</label>
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                  Designation / Role Title
+                </label>
                 <input
                   type="text"
                   name="role"
                   required
                   value={formData.role}
                   onChange={handleChange}
-                  placeholder="e.g. Cyber Security Intern"
+                  placeholder="e.g. Junior Network Engineer / Cyber Security Intern"
                   className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
                 />
               </div>
 
-              {/* Company / Institution */}
+              {/* Company / Institute */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Company Name</label>
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                  Company / Institute Name
+                </label>
                 <input
                   type="text"
                   name="company"
@@ -284,10 +416,12 @@ const ExperienceEditor = () => {
                 />
               </div>
 
-              {/* Duration & Type */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              {/* Duration & Work Mode */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Duration</label>
+                  <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                    Duration
+                  </label>
                   <input
                     type="text"
                     name="duration"
@@ -299,14 +433,16 @@ const ExperienceEditor = () => {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Location Type</label>
+                  <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                    Work Mode
+                  </label>
                   <select
                     name="type"
                     value={formData.type}
                     onChange={handleChange}
                     className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
                   >
-                    {types.map((t) => (
+                    {WORK_MODES.map((t) => (
                       <option key={t} value={t}>
                         {t}
                       </option>
@@ -317,15 +453,62 @@ const ExperienceEditor = () => {
 
               {/* Description */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Description</label>
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                  Summary / Description
+                </label>
                 <textarea
                   name="description"
-                  rows="3"
+                  rows="2"
                   value={formData.description}
                   onChange={handleChange}
-                  placeholder="Summarize key tasks, tools used, and deliverables..."
+                  placeholder="Brief overview of your role..."
                   className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition resize-none leading-relaxed"
                 ></textarea>
+              </div>
+
+              {/* Responsibilities */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                  Responsibilities (One per line, optional)
+                </label>
+                <textarea
+                  name="responsibilities"
+                  rows="3"
+                  value={formData.responsibilities}
+                  onChange={handleChange}
+                  placeholder="Configured VLANs and switch ports&#10;Performed network troubleshooting"
+                  className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition resize-none leading-relaxed"
+                ></textarea>
+              </div>
+
+              {/* Technologies */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                  Technologies Used (Comma separated, optional)
+                </label>
+                <input
+                  type="text"
+                  name="technologies"
+                  value={formData.technologies}
+                  onChange={handleChange}
+                  placeholder="React.js, Node.js, Wireshark, Linux"
+                  className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
+                />
+              </div>
+
+              {/* Achievements */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">
+                  Key Achievements (Optional)
+                </label>
+                <input
+                  type="text"
+                  name="achievements"
+                  value={formData.achievements}
+                  onChange={handleChange}
+                  placeholder="e.g. Completed capstone module with distinction"
+                  className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
+                />
               </div>
 
               {/* Certificate PDF Upload */}

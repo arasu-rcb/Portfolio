@@ -4,18 +4,26 @@ const skillSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: true
+      required: true,
+      trim: true
     },
     percentage: {
       type: Number,
-      required: true,
+      default: 80,
       min: 0,
       max: 100
+    },
+    mainCategory: {
+      type: String,
+      required: true,
+      enum: ["Networking & Cybersecurity", "Web Development & Programming"],
+      default: "Web Development & Programming"
     },
     category: {
       type: String,
       required: true,
-      default: "Web Development" // Optional grouping helper matching frontend categories
+      trim: true,
+      default: "Web Development"
     },
     icon: {
       type: String,

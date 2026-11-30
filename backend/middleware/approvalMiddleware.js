@@ -10,6 +10,12 @@ import { sendApprovalMail } from "../utils/sendApprovalMail.js";
  */
 export const requestApproval = (modelName) => {
   return async (req, res, next) => {
+    // By default, apply authenticated admin updates directly so changes persist immediately.
+    // Set REQUIRE_UPDATE_APPROVAL=true in backend/.env to re-enable email approval queueing.
+    if (process.env.REQUIRE_UPDATE_APPROVAL !== "true") {
+      return next();
+    }
+
     try {
       // Determine action type
       const action = req.method === "POST" ? "CREATE" : req.method === "DELETE" ? "DELETE" : "UPDATE";
@@ -26,7 +32,7 @@ export const requestApproval = (modelName) => {
       // Extract details if a file was uploaded by multer
       const fileDetails = req.file ? {
         filename: req.file.filename,
-        path: `/uploads/${req.file.fieldname === "resume" ? "resume" : "images"}/${req.file.filename}`,
+        path: `/uploads/${req.file.fieldname === "resume" || req.file.fieldname === "certificate" ? "resume" : "images"}/${req.file.filename}`,
         fieldname: req.file.fieldname
       } : null;
 

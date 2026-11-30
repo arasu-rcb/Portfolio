@@ -20,11 +20,22 @@ connectDB();
 
 const app = express();
 
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:5174",
+  "http://localhost:4173",
+  "https://arasumurali.vercel.app",
+  process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-  origin: [
-    "http://localhost:5173",
-    "https://arasumurali.vercel.app"
-  ],
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error("CORS policy: origin not allowed"));
+  },
   credentials: true
 }));
 app.use(express.json());
@@ -126,6 +137,18 @@ app.get("/health", async (req, res) => {
       code: error.code
     });
   }
+});
+
+// Global error handler (handles Multer upload errors & unexpected exceptions cleanly as JSON)
+app.use((err, req, res, next) => {
+  console.error("[Server Error]:", err.message);
+  if (err.name === "MulterError") {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+  return res.status(err.status || 400).json({
+    success: false,
+    message: err.message || "Unexpected server error"
+  });
 });
 
 const PORT = process.env.PORT || 5001;

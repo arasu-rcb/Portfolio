@@ -1,14 +1,21 @@
 import multer from "multer";
 import path from "path";
+import fs from "fs";
+
+const ensureDir = (dirPath) => {
+  if (!fs.existsSync(dirPath)) {
+    fs.mkdirSync(dirPath, { recursive: true });
+  }
+};
 
 // Disk Storage configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    if (file.fieldname === "resume") {
-      cb(null, "uploads/resume");
-    } else {
-      cb(null, "uploads/images");
-    }
+    const dest = file.fieldname === "resume" || file.fieldname === "certificate"
+      ? "uploads/resume"
+      : "uploads/images";
+    ensureDir(dest);
+    cb(null, dest);
   },
   filename: (req, file, cb) => {
     // Generate unique name: fieldname-timestamp.ext
@@ -22,16 +29,16 @@ const storage = multer.diskStorage({
 
 // Image File Filter
 const imageFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp|gif/;
+  const allowedTypes = /jpeg|jpg|png|webp|gif|svg/;
   const extname = allowedTypes.test(
     path.extname(file.originalname).toLowerCase()
   );
-  const mimetype = allowedTypes.test(file.mimetype);
+  const mimetype = /jpeg|jpg|png|webp|gif|svg\+xml/.test(file.mimetype);
 
   if (extname && mimetype) {
     cb(null, true);
   } else {
-    cb(new Error("Only images (jpeg, jpg, png, webp, gif) are allowed"), false);
+    cb(new Error("Only images (jpeg, jpg, png, webp, gif, svg) are allowed"), false);
   }
 };
 

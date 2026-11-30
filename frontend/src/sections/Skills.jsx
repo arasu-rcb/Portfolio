@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { API_URL, getAssetUrl } from "../utils/api";
 import {
   FaHtml5,
   FaCss3Alt,
@@ -156,7 +157,7 @@ const renderSkillIcon = (skill) => {
   if (skill.icon && (skill.icon.startsWith("/uploads/") || skill.icon.startsWith("http"))) {
     return (
       <img
-        src={`https://arasuportfolio.onrender.com${skill.icon}`}
+        src={getAssetUrl(skill.icon)}
         alt={skill.name}
         className="w-6 h-6 object-contain inline-block"
       />
@@ -169,30 +170,84 @@ const renderSkillIcon = (skill) => {
   );
 };
 
+const SKILL_CATEGORIES = [
+  "Networking & Cybersecurity",
+  "Web Development & Programming"
+];
+
+const SUBCATEGORY_ORDER = {
+  "Networking & Cybersecurity": [
+    "Networking & Security",
+    "Hardware & Troubleshooting",
+    "Hardware & Networking"
+  ],
+  "Web Development & Programming": [
+    "Web Development",
+    "Programming Languages",
+    "Tools"
+  ]
+};
+
+const staticFallbackSkills = [
+  { name: "Network Protocols", mainCategory: "Networking & Cybersecurity", category: "Networking & Security", icon: "FaNetworkWired" },
+  { name: "Routing & Switching", mainCategory: "Networking & Cybersecurity", category: "Networking & Security", icon: "FaServer" },
+  { name: "Cyber Security (Basics)", mainCategory: "Networking & Cybersecurity", category: "Networking & Security", icon: "FaShieldAlt" },
+  { name: "Hardware Assembly", mainCategory: "Networking & Cybersecurity", category: "Hardware & Troubleshooting", icon: "FaMicrochip" },
+  { name: "Troubleshooting", mainCategory: "Networking & Cybersecurity", category: "Hardware & Troubleshooting", icon: "FaTools" },
+  { name: "HTML", mainCategory: "Web Development & Programming", category: "Web Development", icon: "FaHtml5" },
+  { name: "CSS", mainCategory: "Web Development & Programming", category: "Web Development", icon: "FaCss3Alt" },
+  { name: "React.js", mainCategory: "Web Development & Programming", category: "Web Development", icon: "FaReact" },
+  { name: "Tailwind CSS", mainCategory: "Web Development & Programming", category: "Web Development", icon: "SiTailwindcss" },
+  { name: "Node.js", mainCategory: "Web Development & Programming", category: "Web Development", icon: "FaNodeJs" },
+  { name: "MongoDB", mainCategory: "Web Development & Programming", category: "Web Development", icon: "SiMongodb" },
+  { name: "MySQL", mainCategory: "Web Development & Programming", category: "Web Development", icon: "SiMysql" },
+  { name: "Python", mainCategory: "Web Development & Programming", category: "Programming Languages", icon: "FaPython" },
+  { name: "Java", mainCategory: "Web Development & Programming", category: "Programming Languages", icon: "FaJava" },
+  { name: "GitHub", mainCategory: "Web Development & Programming", category: "Tools", icon: "FaGithub" },
+  { name: "Vercel", mainCategory: "Web Development & Programming", category: "Tools", icon: "SiVercel" },
+  { name: "Netlify", mainCategory: "Web Development & Programming", category: "Tools", icon: "SiNetlify" }
+];
+
+const resolveSkillMainCategory = (skill) => {
+  if (skill.mainCategory && SKILL_CATEGORIES.includes(skill.mainCategory)) {
+    return skill.mainCategory;
+  }
+  const cat = (skill.category || "").toLowerCase();
+  if (
+    cat.includes("network") ||
+    cat.includes("cyber") ||
+    cat.includes("security") ||
+    cat.includes("hardware") ||
+    cat.includes("troubleshoot")
+  ) {
+    return "Networking & Cybersecurity";
+  }
+  return "Web Development & Programming";
+};
+
 const Skills = () => {
   const sectionRef = useRef(null);
   const [visible, setVisible] = useState(false);
   const [skillList, setSkillList] = useState([]);
-  const [useFallback, setUseFallback] = useState(false);
+  const [activeCategory, setActiveCategory] = useState("Networking & Cybersecurity");
 
   useEffect(() => {
     // Fetch dynamic skills
-    fetch("https://arasuportfolio.onrender.com/api/skills")
+    fetch(`${API_URL}/skills`)
       .then((res) => {
         if (!res.ok) throw new Error("API not active");
         return res.json();
       })
       .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setSkillList(data);
-          setUseFallback(false);
         } else {
-          setUseFallback(true);
+          setSkillList(staticFallbackSkills);
         }
       })
       .catch(() => {
         console.log("Using static Skills fallback data.");
-        setUseFallback(true);
+        setSkillList(staticFallbackSkills);
       });
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -217,17 +272,17 @@ const Skills = () => {
     };
   }, []);
 
-    // Group skills dynamically if loaded
-  const uniqueCategories = Array.from(new Set(skillList.map((s) => s.category)));
+  const filteredSkills = skillList.filter(
+    (s) => resolveSkillMainCategory(s) === activeCategory
+  );
+
+  const preferredOrder = SUBCATEGORY_ORDER[activeCategory] || [];
+  const uniqueSubcategories = Array.from(
+    new Set(filteredSkills.map((s) => s.category || "General"))
+  );
   const orderedCategories = [
-    "Hardware & Networking",
-    "Web Development",
-    "Programming Languages",
-    "Tools",
-    ...uniqueCategories.filter(
-      (c) =>
-        !["Hardware & Networking", "Web Development", "Programming Languages", "Tools"].includes(c)
-    ),
+    ...preferredOrder.filter((c) => uniqueSubcategories.includes(c)),
+    ...uniqueSubcategories.filter((c) => !preferredOrder.includes(c))
   ];
 
   return (
@@ -240,71 +295,70 @@ const Skills = () => {
 
         {/* Section Title */}
         <h3
-          className={`text-3xl font-bold text-white dark:text-gray-900 mb-12 text-center flex items-center justify-center gap-3 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+          className={`text-3xl font-bold text-white dark:text-gray-900 mb-8 text-center flex items-center justify-center gap-3 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
             }`}
         >
           <FaTools className="text-xl text-white dark:text-gray-900" />
           My Skills
         </h3>
 
-        {/* Skills Grid */}
+        {/* Interactive Category Buttons */}
         <div
-          className={`grid gap-8 grid-cols-1 md:grid-cols-2 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+          className={`flex flex-wrap justify-center gap-3 mb-10 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
             }`}
+          role="tablist"
+          aria-label="Skill categories"
         >
-          {useFallback ? (
-            <>
-              {/* Hardware & Networking */}
-              <SkillCard title="Hardware & Networking">
-                <Skill icon={<FaNetworkWired className="text-blue-400" />} name="Network Protocols" />
-                <Skill icon={<FaServer className="text-indigo-400" />} name="Routing & Switching" />
-                <Skill icon={<FaMicrochip className="text-purple-400" />} name="Hardware Assembly" />
-                <Skill icon={<FaTools className="text-yellow-500" />} name="Troubleshooting" />
-                <Skill icon={<FaShieldAlt className="text-red-500" />} name="Cyber Security (Basics)" />
-              </SkillCard>
+          {SKILL_CATEGORIES.map((category) => {
+            const isActive = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveCategory(category)}
+                className={`px-5 py-2.5 rounded-full text-sm font-semibold border transition cursor-pointer ${
+                  isActive
+                    ? "bg-yellow-400 dark:bg-blue-600 text-gray-900 dark:text-white border-yellow-400 dark:border-blue-600 shadow-lg"
+                    : "bg-gray-800 dark:bg-gray-100 text-gray-300 dark:text-gray-700 border-gray-700 dark:border-gray-300 hover:border-yellow-400 dark:hover:border-blue-500 hover:text-white dark:hover:text-gray-900"
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </div>
 
-              {/* Web Development */}
-              <SkillCard title="Web Development">
-                <Skill icon={<FaHtml5 className="text-orange-500" />} name="HTML" />
-                <Skill icon={<FaCss3Alt className="text-blue-500" />} name="CSS" />
-                <Skill icon={<FaReact className="text-cyan-400" />} name="React.js" />
-                <Skill icon={<SiTailwindcss className="text-blue-400" />} name="Tailwind CSS" />
-                <Skill icon={<FaNodeJs className="text-green-500" />} name="Node.js" />
-                <Skill icon={<SiMongodb className="text-green-600" />} name="MongoDB" />
-                <Skill icon={<SiMysql className="text-blue-600" />} name="MySQL" />
-              </SkillCard>
-
-              {/* Programming Languages */}
-              <SkillCard title="Programming Languages">
-                <Skill icon={<FaPython className="text-yellow-400" />} name="Python" />
-                <Skill icon={<FaJava className="text-red-600" />} name="Java" />
-              </SkillCard>
-
-              {/* Tools */}
-              <SkillCard title="Tools">
-                <Skill icon={<FaGithub className="text-gray-400" />} name="GitHub" />
-                <Skill icon={<SiVercel className="text-white" />} name="Vercel" />
-                <Skill icon={<SiNetlify className="text-cyan-300" />} name="Netlify" />
-              </SkillCard>
-            </>
-          ) : (
-            orderedCategories.map((cat) => {
-              const catSkills = skillList.filter((s) => s.category === cat);
+        {/* Skills Grid */}
+        {orderedCategories.length === 0 ? (
+          <div className="border border-gray-700 dark:border-gray-300 rounded-2xl p-8 text-center bg-gray-800 dark:bg-gray-100 text-gray-400 dark:text-gray-600 text-sm">
+            No skills added in {activeCategory} yet.
+          </div>
+        ) : (
+          <div
+            className={`grid gap-8 grid-cols-1 md:grid-cols-2 transition-all duration-700 ${visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+              }`}
+          >
+            {orderedCategories.map((cat) => {
+              const catSkills = filteredSkills.filter(
+                (s) => (s.category || "General") === cat
+              );
               if (catSkills.length === 0) return null;
               return (
                 <SkillCard key={cat} title={cat}>
-                  {catSkills.map((skill) => (
+                  {catSkills.map((skill, idx) => (
                     <Skill
-                      key={skill._id}
+                      key={skill._id || `${cat}-${skill.name}-${idx}`}
                       icon={renderSkillIcon(skill)}
                       name={skill.name}
                     />
                   ))}
                 </SkillCard>
               );
-            })
-          )}
-        </div>
+            })}
+          </div>
+        )}
       </div>
     </section>
   );

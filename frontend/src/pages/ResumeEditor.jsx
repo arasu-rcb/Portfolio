@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import API from "../utils/api";
+import API, { getAssetUrl } from "../utils/api";
 import { FaFilePdf, FaSave, FaTimes, FaCloudUploadAlt } from "react-icons/fa";
 
 const ResumeEditor = () => {
@@ -119,7 +119,7 @@ const ResumeEditor = () => {
           </div>
           {resumeUrl && (
             <a
-              href={`https://arasuportfolio.onrender.com${resumeUrl}`}
+              href={getAssetUrl(resumeUrl)}
               target="_blank"
               rel="noreferrer"
               className="text-xs text-yellow-400 dark:text-blue-600 hover:text-yellow-355 dark:hover:text-blue-700 font-bold transition"

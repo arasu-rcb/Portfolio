@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Contact from "../models/contact.js";
 import nodemailer from "nodemailer";
 
@@ -147,6 +148,9 @@ export const getMessages = async (req, res) => {
 export const deleteMessage = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid message ID format" });
+    }
     const message = await Contact.findById(id);
 
     if (!message) {

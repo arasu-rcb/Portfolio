@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
-import { FaUserAlt, FaPhoneAlt, FaEnvelope, FaFileAlt, FaTimes } from "react-icons/fa";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { FaUserAlt, FaPhoneAlt, FaEnvelope, FaFileAlt } from "react-icons/fa";
 import profile from '../assets/profile.png';
 import resume from "../assets/Arasu Murali Updated Resume.pdf";
+import { API_URL, getAssetUrl } from "../utils/api";
 
 const About = () => {
   const sectionRef = useRef(null);
@@ -9,8 +10,8 @@ const About = () => {
 
   const [aboutData, setAboutData] = useState({
     name: "Arasu Murali",
-    title: "Computer Science Engineer",
-    description: "I am a passionate and goal-oriented Computer Science and Engineering graduate with a specialization in Cyber Security from Bharath Institute of Higher Education and Research.\n\nMy primary areas of interest and expertise include Networking, Hardware, and Cyber Security, with a strong foundation in Web Development. I am proficient in programming languages and technologies such as Python, Java, SQL, Git, and GitHub. I am committed to continuously enhancing my technical skills and aspire to build a successful career in the fields of Networking and Cyber Security while contributing to innovative and secure technology solutions.",
+    title: "Networking Engineer | Web Developer | CyberSecurity Enthusiast",
+    description: "I am a Computer Science and Engineering graduate specializing in Cyber Security from Bharath Institute of Higher Education and Research, with a strong foundation in Networking, IT Infrastructure, Cybersecurity, Hardware & Technical Support, and Full-Stack Web Development.\n\nThrough academic projects, internships, and continuous hands-on practice, I have worked with network protocols, routing and switching fundamentals, hardware assembly and troubleshooting, as well as software and web technologies including React.js, Node.js, Express.js, MongoDB, MySQL, Python, Java, and GitHub.\n\nI am committed to writing reliable, secure code and continuously expanding my technical capabilities across Networking, Cybersecurity, Technical Support, and Software Development roles.",
     email: "arasumurali014@gmail.com",
     phone: "8608166921",
     location: "Chennai, India",
@@ -25,9 +26,13 @@ const About = () => {
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Parse roles from aboutData.title (split by '|', ',', or ';')
-  const roles = aboutData.title
-    ? aboutData.title.split(/[|,;]/).map((r) => r.trim()).filter(Boolean)
-    : ["Computer Science Engineer"];
+  const roles = useMemo(
+    () =>
+      aboutData.title
+        ? aboutData.title.split(/[|,;]/).map((r) => r.trim()).filter(Boolean)
+        : ["Computer Science Engineer"],
+    [aboutData.title]
+  );
 
   const currentRole = roles[roleIndex % roles.length] || "";
   const startsWithVowel = ["a", "e", "i", "o", "u"].includes(currentRole.trim().charAt(0).toLowerCase());
@@ -70,7 +75,7 @@ const About = () => {
 
   useEffect(() => {
     // Fetch dynamic About info
-    fetch("https://arasuportfolio.onrender.com/api/about")
+    fetch(`${API_URL}/about`)
       .then((res) => {
         if (!res.ok) throw new Error("API not active");
         return res.json();
@@ -157,7 +162,7 @@ const About = () => {
             {/* Resume button directly below contact info */}
             <div className="mt-8">
               <a
-                href={aboutData.resumeUrl ? `https://arasuportfolio.onrender.com${aboutData.resumeUrl}` : resume}
+                href={aboutData.resumeUrl ? getAssetUrl(aboutData.resumeUrl) : resume}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-fit flex items-center gap-2 bg-yellow-400 dark:bg-blue-600 text-gray-900 dark:text-white px-6 py-2.5 rounded-full font-semibold hover:scale-105 transition shadow-lg hover:bg-yellow-500 dark:hover:bg-blue-700"
@@ -175,7 +180,7 @@ const About = () => {
           >
             <div className="w-64 h-64 overflow-hidden rounded-2xl shadow-xl border border-gray-700 dark:border-gray-300">
               <img
-                src={aboutData.profileImage ? `https://arasuportfolio.onrender.com${aboutData.profileImage}` : profile}
+                src={aboutData.profileImage ? getAssetUrl(aboutData.profileImage) : profile}
                 alt="Arasu Murali"
                 className="w-full h-full object-cover scale-[1.25] origin-top"
               />

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import API from "../utils/api";
+import API, { getAssetUrl } from "../utils/api";
 import {
   FaPlus,
   FaEdit,
@@ -96,7 +96,7 @@ const availableIcons = [
   "FaRust",
   "SiGo",
   "SiCplusplus",
-  "SiCsharp",
+  "SiSharp",
   "SiRuby",
   "SiSwift",
   "SiKotlin",
@@ -105,7 +105,7 @@ const availableIcons = [
   "FaAws",
   "SiFirebase",
   "SiGooglecloud",
-  "SiMicrosoftazure",
+  "FaMicrosoft",
   "SiHeroku",
   "SiDigitalocean",
   "SiPostgresql",
@@ -191,7 +191,7 @@ const renderIconPreview = (iconName) => {
   if (iconName && (iconName.startsWith("/uploads/") || iconName.startsWith("http"))) {
     return (
       <img
-        src={`https://arasuportfolio.onrender.com${iconName}`}
+        src={getAssetUrl(iconName)}
         alt="Skill Icon"
         className="w-5 h-5 object-contain inline-block"
       />
@@ -200,12 +200,37 @@ const renderIconPreview = (iconName) => {
   return iconComponentMap[iconName] || <FaTools />;
 };
 
-const presetCategories = [
-  "Hardware & Networking",
-  "Web Development",
-  "Programming Languages",
-  "Tools"
+const MAIN_CATEGORIES = [
+  "Networking & Cybersecurity",
+  "Web Development & Programming"
 ];
+
+const presetSubcategoriesByMain = {
+  "Networking & Cybersecurity": [
+    "Networking & Security",
+    "Hardware & Troubleshooting",
+    "Hardware & Networking"
+  ],
+  "Web Development & Programming": [
+    "Web Development",
+    "Programming Languages",
+    "Tools"
+  ]
+};
+
+const inferMainCategory = (category = "") => {
+  const c = category.toLowerCase();
+  if (
+    c.includes("network") ||
+    c.includes("cyber") ||
+    c.includes("security") ||
+    c.includes("hardware") ||
+    c.includes("troubleshoot")
+  ) {
+    return "Networking & Cybersecurity";
+  }
+  return "Web Development & Programming";
+};
 
 const SkillsEditor = () => {
   const [skills, setSkills] = useState([]);
@@ -224,17 +249,23 @@ const SkillsEditor = () => {
   const [formData, setFormData] = useState({
     name: "",
     percentage: 80,
-    category: "Web Development",
+    mainCategory: "Networking & Cybersecurity",
+    category: "Networking & Security",
     icon: "FaTools"
   });
 
-  // Extract all categories from skills in database
-  const uniqueCategories = Array.from(new Set(skills.map((s) => s.category).filter(Boolean)));
-
-  // Combine preset categories and unique categories from database
-  const allCategories = [
-    ...presetCategories,
-    ...uniqueCategories.filter((c) => !presetCategories.includes(c))
+  const currentPresets = presetSubcategoriesByMain[formData.mainCategory] || [];
+  const dbSubcategoriesForMain = Array.from(
+    new Set(
+      skills
+        .filter((s) => (s.mainCategory || inferMainCategory(s.category)) === formData.mainCategory)
+        .map((s) => s.category)
+        .filter(Boolean)
+    )
+  );
+  const modalSubcategories = [
+    ...currentPresets,
+    ...dbSubcategoriesForMain.filter((c) => !currentPresets.includes(c))
   ];
 
   // Fetch skills
@@ -264,24 +295,30 @@ const SkillsEditor = () => {
     setFormData({
       name: "",
       percentage: 80,
-      category: "Web Development",
+      mainCategory: "Networking & Cybersecurity",
+      category: "Networking & Security",
       icon: "FaTools"
     });
     setShowModal(true);
   };
 
   const handleOpenEditModal = (skill) => {
+    const resolvedMain = skill.mainCategory || inferMainCategory(skill.category);
+    const resolvedSub = skill.category || (resolvedMain === "Networking & Cybersecurity" ? "Networking & Security" : "Web Development");
+    const validPresets = presetSubcategoriesByMain[resolvedMain] || [];
+
     setEditId(skill._id);
     setIconFile(null);
-    setIsCustomCategory(!presetCategories.includes(skill.category || "Web Development"));
+    setIsCustomCategory(!validPresets.includes(resolvedSub));
     if (skill.icon && (skill.icon.startsWith("/uploads/") || skill.icon.startsWith("http"))) {
       setIconType("upload");
-      setIconPreview(`https://arasuportfolio.onrender.com${skill.icon}`);
+      setIconPreview(getAssetUrl(skill.icon));
       setIsCustom(false);
       setFormData({
         name: skill.name || "",
         percentage: skill.percentage || 80,
-        category: skill.category || "Web Development",
+        mainCategory: resolvedMain,
+        category: resolvedSub,
         icon: ""
       });
     } else {
@@ -291,7 +328,8 @@ const SkillsEditor = () => {
       setFormData({
         name: skill.name || "",
         percentage: skill.percentage || 80,
-        category: skill.category || "Web Development",
+        mainCategory: resolvedMain,
+        category: resolvedSub,
         icon: skill.icon || "FaTools"
       });
     }
@@ -322,6 +360,7 @@ const SkillsEditor = () => {
     const data = new FormData();
     data.append("name", formData.name);
     data.append("percentage", Number(formData.percentage));
+    data.append("mainCategory", formData.mainCategory);
     data.append("category", formData.category);
 
     if (iconType === "upload") {
@@ -383,12 +422,6 @@ const SkillsEditor = () => {
     );
   }
 
-  // Group skills by category for better display in the editor
-  const groupedSkills = allCategories.reduce((acc, cat) => {
-    acc[cat] = skills.filter((s) => s.category === cat);
-    return acc;
-  }, {});
-
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Alert Messaging */}
@@ -408,7 +441,7 @@ const SkillsEditor = () => {
       <div className="flex justify-between items-center">
         <div>
           <h3 className="text-xl font-bold text-white dark:text-gray-900">Manage Technical Skills</h3>
-          <p className="text-gray-400 dark:text-gray-600 text-xs mt-1">Configure your skill levels and categories</p>
+          <p className="text-gray-400 dark:text-gray-600 text-xs mt-1">Assign skills to portfolio categories and subcategories</p>
         </div>
         <button
           onClick={handleOpenAddModal}
@@ -418,50 +451,75 @@ const SkillsEditor = () => {
         </button>
       </div>
 
-      {/* Grid of categories */}
-      <div className="space-y-6">
-        {allCategories.map((cat) => {
-          const list = groupedSkills[cat] || [];
-          if (list.length === 0 && !presetCategories.includes(cat)) return null;
+      {/* Main Category Sections */}
+      <div className="space-y-8">
+        {MAIN_CATEGORIES.map((mainCat) => {
+          const mainSkills = skills.filter(
+            (s) => (s.mainCategory || inferMainCategory(s.category)) === mainCat
+          );
+          const presets = presetSubcategoriesByMain[mainCat] || [];
+          const existingSubs = Array.from(new Set(mainSkills.map((s) => s.category).filter(Boolean)));
+          const orderedSubs = [
+            ...presets.filter((c) => existingSubs.includes(c)),
+            ...existingSubs.filter((c) => !presets.includes(c))
+          ];
+
           return (
-            <div key={cat} className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl p-6 space-y-4 dark:shadow-md">
-              <h4 className="text-md font-bold text-yellow-400 dark:text-blue-600 border-b border-gray-800 dark:border-gray-200 pb-2">{cat}</h4>
-              {list.length === 0 ? (
-                <p className="text-gray-500 dark:text-gray-400 text-xs italic">No skills in this category yet.</p>
+            <div key={mainCat} className="space-y-4">
+              <div className="flex items-center justify-between border-b border-gray-800 dark:border-gray-200 pb-2">
+                <h4 className="text-base font-extrabold text-white dark:text-gray-900">{mainCat}</h4>
+                <span className="text-xs font-semibold text-gray-400 dark:text-gray-600">
+                  {mainSkills.length} {mainSkills.length === 1 ? "skill" : "skills"}
+                </span>
+              </div>
+
+              {orderedSubs.length === 0 ? (
+                <div className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl p-6 text-center text-gray-500 dark:text-gray-400 text-xs italic">
+                  No skills in {mainCat} yet.
+                </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {list.map((skill) => (
-                    <div
-                      key={skill._id}
-                      className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl p-4 flex justify-between items-center gap-4 hover:border-gray-750 dark:hover:border-gray-300 transition"
-                    >
-                      <div className="flex-1 min-w-0 flex items-center gap-3">
-                        <div className="text-lg text-yellow-400 dark:text-blue-600 flex-shrink-0">
-                          {renderIconPreview(skill.icon)}
-                        </div>
-                        <div className="truncate">
-                          <p className="text-sm font-semibold text-white dark:text-gray-800 truncate">{skill.name}</p>
-                        </div>
-                      </div>
-                      <div className="flex gap-1">
-                        <button
-                          onClick={() => handleOpenEditModal(skill)}
-                          className="p-2 bg-gray-900 dark:bg-gray-100 hover:bg-gray-850 dark:hover:bg-gray-200 text-yellow-400 dark:text-blue-600 rounded-lg transition text-xs"
-                          title="Edit Skill"
-                        >
-                          <FaEdit />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(skill._id)}
-                          className="p-2 bg-red-950/20 dark:bg-red-50 border border-red-900/30 dark:border-red-200 hover:bg-red-900/40 dark:hover:bg-red-100 text-red-400 dark:text-red-600 rounded-lg transition text-xs"
-                          title="Delete Skill"
-                        >
-                          <FaTrash />
-                        </button>
+                orderedSubs.map((cat) => {
+                  const list = mainSkills.filter((s) => s.category === cat);
+                  if (list.length === 0) return null;
+                  return (
+                    <div key={`${mainCat}-${cat}`} className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl p-6 space-y-4 dark:shadow-md">
+                      <h5 className="text-sm font-bold text-yellow-400 dark:text-blue-600 border-b border-gray-800 dark:border-gray-200 pb-2">{cat}</h5>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {list.map((skill) => (
+                          <div
+                            key={skill._id}
+                            className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl p-4 flex justify-between items-center gap-4 hover:border-gray-750 dark:hover:border-gray-300 transition"
+                          >
+                            <div className="flex-1 min-w-0 flex items-center gap-3">
+                              <div className="text-lg text-yellow-400 dark:text-blue-600 flex-shrink-0">
+                                {renderIconPreview(skill.icon)}
+                              </div>
+                              <div className="truncate">
+                                <p className="text-sm font-semibold text-white dark:text-gray-800 truncate">{skill.name}</p>
+                              </div>
+                            </div>
+                            <div className="flex gap-1">
+                              <button
+                                onClick={() => handleOpenEditModal(skill)}
+                                className="p-2 bg-gray-900 dark:bg-gray-100 hover:bg-gray-850 dark:hover:bg-gray-200 text-yellow-400 dark:text-blue-600 rounded-lg transition text-xs"
+                                title="Edit Skill"
+                              >
+                                <FaEdit />
+                              </button>
+                              <button
+                                onClick={() => handleDelete(skill._id)}
+                                className="p-2 bg-red-950/20 dark:bg-red-50 border border-red-900/30 dark:border-red-200 hover:bg-red-900/40 dark:hover:bg-red-100 text-red-400 dark:text-red-600 rounded-lg transition text-xs"
+                                title="Delete Skill"
+                              >
+                                <FaTrash />
+                              </button>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })
               )}
             </div>
           );
@@ -471,7 +529,7 @@ const SkillsEditor = () => {
       {/* FORM MODAL */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl w-full max-w-md shadow-2xl p-6 relative animate-fadeIn">
+          <div className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl p-6 relative animate-fadeIn">
             {/* Close Button */}
             <button
               onClick={() => setShowModal(false)}
@@ -499,9 +557,38 @@ const SkillsEditor = () => {
                 />
               </div>
 
-              {/* Category Dropdown */}
+              {/* Main Category Dropdown */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Category</label>
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Main Section Category</label>
+                <select
+                  name="mainCategory"
+                  value={formData.mainCategory}
+                  onChange={(e) => {
+                    const newMain = e.target.value;
+                    const defaultSub =
+                      newMain === "Networking & Cybersecurity"
+                        ? "Networking & Security"
+                        : "Web Development";
+                    setIsCustomCategory(false);
+                    setFormData({
+                      ...formData,
+                      mainCategory: newMain,
+                      category: defaultSub
+                    });
+                  }}
+                  className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
+                >
+                  {MAIN_CATEGORIES.map((mc) => (
+                    <option key={mc} value={mc}>
+                      {mc}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Subcategory Dropdown */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wider">Subcategory</label>
                 <select
                   value={isCustomCategory ? "custom" : formData.category}
                   onChange={(e) => {
@@ -516,12 +603,12 @@ const SkillsEditor = () => {
                   }}
                   className="bg-gray-950 dark:bg-gray-50 border border-gray-800 dark:border-gray-200 rounded-xl w-full outline-none px-4 py-3 text-sm text-gray-200 dark:text-gray-800 focus:border-yellow-400 dark:focus:border-blue-500 transition"
                 >
-                  {allCategories.map((cat) => (
+                  {modalSubcategories.map((cat) => (
                     <option key={cat} value={cat}>
                       {cat}
                     </option>
                   ))}
-                  <option value="custom">Custom Category...</option>
+                  <option value="custom">Custom Subcategory...</option>
                 </select>
               </div>
 

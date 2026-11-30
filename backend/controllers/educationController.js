@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Education from "../models/education.js";
 
 // Get All Education Timeline Items
@@ -45,6 +46,9 @@ export const createEducation = async (req, res) => {
 export const updateEducation = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid education ID format" });
+    }
     const { degree, institution, year, cgpa } = req.body;
 
     const education = await Education.findById(id);
@@ -72,6 +76,9 @@ export const updateEducation = async (req, res) => {
 export const deleteEducation = async (req, res) => {
   try {
     const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid education ID format" });
+    }
     const education = await Education.findById(id);
 
     if (!education) {

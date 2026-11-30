@@ -7,6 +7,7 @@ import Education from "../models/education.js";
 import Asset from "../models/asset.js";
 import fs from "fs";
 import path from "path";
+import { parseStringList } from "../utils/fileHelper.js";
 
 /**
  * Handles confirmation and application of the pending modification
@@ -84,8 +85,12 @@ export const approveUpdate = async (req, res) => {
     }
 
     else if (modelName === "Project") {
+      const normalizedUpdate = { ...updateData };
+      if (normalizedUpdate.techStack !== undefined) {
+        normalizedUpdate.techStack = parseStringList(normalizedUpdate.techStack, /,/);
+      }
       if (action === "CREATE") {
-        const project = new Project(updateData);
+        const project = new Project(normalizedUpdate);
         if (fileDetails) {
           project.image = fileDetails.path;
         }
@@ -105,7 +110,7 @@ export const approveUpdate = async (req, res) => {
             }
             project.image = fileDetails.path;
           }
-          Object.assign(project, updateData);
+          Object.assign(project, normalizedUpdate);
           await project.save();
         }
       }
@@ -178,8 +183,15 @@ export const approveUpdate = async (req, res) => {
     }
 
     else if (modelName === "Experience") {
+      const normalizedExp = { ...updateData };
+      if (normalizedExp.responsibilities !== undefined) {
+        normalizedExp.responsibilities = parseStringList(normalizedExp.responsibilities, /\n/);
+      }
+      if (normalizedExp.technologies !== undefined) {
+        normalizedExp.technologies = parseStringList(normalizedExp.technologies, /,/);
+      }
       if (action === "CREATE") {
-        const exp = new Experience(updateData);
+        const exp = new Experience(normalizedExp);
         if (fileDetails) {
           exp.certificateUrl = fileDetails.path;
         }
@@ -199,7 +211,7 @@ export const approveUpdate = async (req, res) => {
             }
             exp.certificateUrl = fileDetails.path;
           }
-          Object.assign(exp, updateData);
+          Object.assign(exp, normalizedExp);
           await exp.save();
         }
       }

@@ -6,8 +6,8 @@ export const seedAbout = async () => {
     if (!aboutExists) {
       const defaultAbout = new About({
         name: "Arasu Murali",
-        title: "Computer Science Engineer",
-        description: "I am a passionate and goal-oriented Computer Science and Engineering graduate with a specialization in Cyber Security from Bharath Institute of Higher Education and Research.\n\nMy primary areas of interest and expertise include Networking, Hardware, and Cyber Security, with a strong foundation in Web Development. I am proficient in programming languages and technologies such as Python, Java, SQL, Git, and GitHub. I am committed to continuously enhancing my technical skills and aspire to build a successful career in the fields of Networking and Cyber Security while contributing to innovative and secure technology solutions.",
+        title: "Networking Engineer | Web Developer | CyberSecurity Enthusiast",
+        description: "I am a Computer Science and Engineering graduate specializing in Cyber Security from Bharath Institute of Higher Education and Research, with a strong foundation in Networking, IT Infrastructure, Cybersecurity, Hardware & Technical Support, and Full-Stack Web Development.\n\nThrough academic projects, internships, and continuous hands-on practice, I have worked with network protocols, routing and switching fundamentals, hardware assembly and troubleshooting, as well as software and web technologies including React.js, Node.js, Express.js, MongoDB, MySQL, Python, Java, and GitHub.\n\nI am committed to writing reliable, secure code and continuously expanding my technical capabilities across Networking, Cybersecurity, Technical Support, and Software Development roles.",
         email: "arasumurali014@gmail.com",
         phone: "8608166921",
         location: "Chennai, India",

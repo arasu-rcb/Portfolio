@@ -24,7 +24,7 @@ const AdminLogin = () => {
     setLoading(true);
 
     try {
-      const response = await API.post("/admin/login", { email, password });
+      await API.post("/admin/login", { email, password });
       
       // Transition to OTP verification step, passing the email in state
       navigate("/admin/otp-verification", { state: { email } });

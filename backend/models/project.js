@@ -4,7 +4,8 @@ const projectSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: true
+      required: true,
+      trim: true
     },
     description: {
       type: String,
@@ -14,9 +15,15 @@ const projectSchema = new mongoose.Schema(
       type: String,
       required: true
     },
+    category: {
+      type: String,
+      required: true,
+      trim: true,
+      default: "Web Development"
+    },
     github: {
       type: String,
-      required: true
+      default: ""
     },
     techStack: {
       type: [String],

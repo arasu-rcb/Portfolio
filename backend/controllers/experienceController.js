@@ -1,11 +1,24 @@
+import mongoose from "mongoose";
 import Experience from "../models/experience.js";
-import fs from "fs";
-import path from "path";
+import { persistUploadedAsset, deleteStoredAsset, parseStringList } from "../utils/fileHelper.js";
 
-// Get All Experiences
+const VALID_EXPERIENCE_TYPES = ["Work", "Internship"];
+const VALID_CATEGORIES = [
+  "Networking & Cybersecurity",
+  "Web Development & Programming"
+];
+
+// Get All Experiences (with optional experienceType & category filters)
 export const getExperiences = async (req, res) => {
   try {
-    const experiences = await Experience.find().sort({ createdAt: -1 });
+    const filter = {};
+    if (req.query.experienceType) {
+      filter.experienceType = req.query.experienceType;
+    }
+    if (req.query.category) {
+      filter.category = req.query.category;
+    }
+    const experiences = await Experience.find(filter).sort({ createdAt: -1 });
     return res.status(200).json(experiences);
   } catch (error) {
     console.error(error);
@@ -19,23 +32,50 @@ export const getExperiences = async (req, res) => {
 // Create Experience
 export const createExperience = async (req, res) => {
   try {
-    const { company, role, duration, description, type } = req.body;
+    const {
+      company,
+      role,
+      duration,
+      description,
+      type,
+      experienceType,
+      category,
+      responsibilities,
+      technologies,
+      achievements
+    } = req.body;
 
-    if (!company || !role || !duration || !type) {
-      return res.status(400).json({ message: "Company, role, duration, and type are required" });
+    if (!company || !role || !duration) {
+      return res.status(400).json({ message: "Company/Institute, designation, and duration are required" });
+    }
+
+    const resolvedExperienceType = experienceType || "Internship";
+    if (!VALID_EXPERIENCE_TYPES.includes(resolvedExperienceType)) {
+      return res.status(400).json({ message: "Experience type must be Work or Internship" });
+    }
+
+    const resolvedCategory = category || "Web Development & Programming";
+    if (!VALID_CATEGORIES.includes(resolvedCategory)) {
+      return res.status(400).json({ message: "Invalid experience technical category" });
     }
 
     let certificateUrl = "";
     if (req.file) {
+      await persistUploadedAsset(req.file);
       certificateUrl = `/uploads/resume/${req.file.filename}`;
     }
 
     const newExperience = new Experience({
-      company,
-      role,
-      duration,
-      description: description || "",
-      type,
+      company: String(company).trim(),
+      role: String(role).trim(),
+      duration: String(duration).trim(),
+      description: description ? String(description).trim() : "",
+      type: type || "Remote",
+      experienceType: resolvedExperienceType,
+      category: resolvedCategory,
+      responsibilities: parseStringList(responsibilities, /\n/),
+      technologies: parseStringList(technologies, /,/),
+      achievements: achievements ? String(achievements).trim() : "",
       certificateUrl
     });
 
@@ -54,27 +94,61 @@ export const createExperience = async (req, res) => {
 export const updateExperience = async (req, res) => {
   try {
     const { id } = req.params;
-    const { company, role, duration, description, type } = req.body;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid experience ID format" });
+    }
+
+    const {
+      company,
+      role,
+      duration,
+      description,
+      type,
+      experienceType,
+      category,
+      responsibilities,
+      technologies,
+      achievements
+    } = req.body;
 
     const experience = await Experience.findById(id);
     if (!experience) {
       return res.status(404).json({ message: "Experience not found" });
     }
 
-    if (company) experience.company = company;
-    if (role) experience.role = role;
-    if (duration) experience.duration = duration;
-    if (description !== undefined) experience.description = description;
-    if (type) experience.type = type;
+    if (company !== undefined && String(company).trim()) experience.company = String(company).trim();
+    if (role !== undefined && String(role).trim()) experience.role = String(role).trim();
+    if (duration !== undefined && String(duration).trim()) experience.duration = String(duration).trim();
+    if (description !== undefined) experience.description = String(description).trim();
+    if (type !== undefined && String(type).trim()) experience.type = String(type).trim();
+
+    if (experienceType !== undefined) {
+      if (!VALID_EXPERIENCE_TYPES.includes(experienceType)) {
+        return res.status(400).json({ message: "Experience type must be Work or Internship" });
+      }
+      experience.experienceType = experienceType;
+    }
+
+    if (category !== undefined) {
+      if (!VALID_CATEGORIES.includes(category)) {
+        return res.status(400).json({ message: "Invalid experience technical category" });
+      }
+      experience.category = category;
+    }
+
+    if (responsibilities !== undefined) {
+      experience.responsibilities = parseStringList(responsibilities, /\n/);
+    }
+    if (technologies !== undefined) {
+      experience.technologies = parseStringList(technologies, /,/);
+    }
+    if (achievements !== undefined) {
+      experience.achievements = String(achievements).trim();
+    }
 
     if (req.file) {
-      // Delete old file
-      if (experience.certificateUrl) {
-        const oldPath = path.join(process.cwd(), experience.certificateUrl);
-        if (fs.existsSync(oldPath)) {
-          fs.unlinkSync(oldPath);
-        }
-      }
+      await deleteStoredAsset(experience.certificateUrl);
+      await persistUploadedAsset(req.file);
       experience.certificateUrl = `/uploads/resume/${req.file.filename}`;
     }
 
@@ -93,20 +167,16 @@ export const updateExperience = async (req, res) => {
 export const deleteExperience = async (req, res) => {
   try {
     const { id } = req.params;
-    const experience = await Experience.findById(id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid experience ID format" });
+    }
 
+    const experience = await Experience.findById(id);
     if (!experience) {
       return res.status(404).json({ message: "Experience not found" });
     }
 
-    // Delete associated PDF certificate from disk
-    if (experience.certificateUrl) {
-      const oldPath = path.join(process.cwd(), experience.certificateUrl);
-      if (fs.existsSync(oldPath)) {
-        fs.unlinkSync(oldPath);
-      }
-    }
-
+    await deleteStoredAsset(experience.certificateUrl);
     await Experience.findByIdAndDelete(id);
     return res.status(200).json({ message: "Experience deleted successfully" });
   } catch (error) {

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FaGraduationCap, FaSchool, FaUniversity } from "react-icons/fa";
+import { API_URL } from "../utils/api";
 
 const staticEducation = [
   {
@@ -26,7 +27,7 @@ const Education = () => {
 
     const fetchEducation = async () => {
       try {
-        const response = await fetch("https://arasuportfolio.onrender.com/api/education", { signal: controller.signal });
+        const response = await fetch(`${API_URL}/education`, { signal: controller.signal });
         if (!response.ok) throw new Error("API not active");
         const data = await response.json();
         if (Array.isArray(data) && data.length > 0) {

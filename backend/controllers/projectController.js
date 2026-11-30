@@ -1,12 +1,44 @@
+import mongoose from "mongoose";
 import Project from "../models/project.js";
-import fs from "fs";
-import path from "path";
+import { persistUploadedAsset, deleteStoredAsset, parseStringList } from "../utils/fileHelper.js";
 
-// Get All Projects
+const DEFAULT_PROJECT_CATEGORIES = [
+  "Web Development",
+  "Networking & Cybersecurity",
+  "Programming & Coding"
+];
+
+// Get All Projects (with optional category filter)
 export const getProjects = async (req, res) => {
   try {
-    const projects = await Project.find().sort({ order: 1, createdAt: -1 });
+    const filter = {};
+    if (req.query.category && req.query.category !== "All Projects") {
+      filter.category = req.query.category;
+    }
+    const projects = await Project.find(filter).sort({ order: 1, createdAt: -1 });
     return res.status(200).json(projects);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+// Get Dynamic Project Categories from DB
+export const getProjectCategories = async (req, res) => {
+  try {
+    const distinctCategories = await Project.distinct("category");
+    const cleaned = distinctCategories.map((c) => String(c || "").trim()).filter(Boolean);
+    const ordered = [
+      ...DEFAULT_PROJECT_CATEGORIES.filter((c) => cleaned.includes(c)),
+      ...cleaned.filter((c) => !DEFAULT_PROJECT_CATEGORIES.includes(c))
+    ];
+    return res.status(200).json({
+      categories: ordered.length > 0 ? ordered : DEFAULT_PROJECT_CATEGORIES,
+      availableOptions: Array.from(new Set([...DEFAULT_PROJECT_CATEGORIES, ...cleaned]))
+    });
   } catch (error) {
     console.error(error);
     return res.status(500).json({
@@ -19,46 +51,35 @@ export const getProjects = async (req, res) => {
 // Create New Project
 export const createProject = async (req, res) => {
   try {
-    const { title, description, github, techStack, liveLink, order } = req.body;
+    const { title, description, category, github, techStack, liveLink, order } = req.body;
 
-    if (!title || !description || !github) {
-      return res.status(400).json({ message: "Title, description, and GitHub link are required" });
+    if (!title || !description) {
+      return res.status(400).json({ message: "Title and description are required" });
     }
 
-    let image = "";
-    if (req.file) {
-      image = `/uploads/images/${req.file.filename}`;
-    } else {
+    if (!req.file) {
       return res.status(400).json({ message: "Project preview image is required" });
     }
 
-    // Parse techStack if it is stringified from Form Data
-    let parsedTechStack = [];
-    if (techStack) {
-      if (typeof techStack === "string") {
-        try {
-          parsedTechStack = JSON.parse(techStack);
-        } catch {
-          parsedTechStack = techStack.split(",").map(t => t.trim()).filter(Boolean);
-        }
-      } else if (Array.isArray(techStack)) {
-        parsedTechStack = techStack;
-      }
-    }
+    await persistUploadedAsset(req.file);
+    const image = `/uploads/images/${req.file.filename}`;
+    const parsedTechStack = parseStringList(techStack, /,/);
+    const resolvedCategory = String(category || "Web Development").trim();
 
     let projectOrder = Number(order);
-    if (isNaN(projectOrder)) {
+    if (order === undefined || order === "" || isNaN(projectOrder)) {
       const lastProject = await Project.findOne().sort({ order: -1 });
       projectOrder = lastProject ? lastProject.order + 1 : 0;
     }
 
     const newProject = new Project({
-      title,
-      description,
+      title: String(title).trim(),
+      description: String(description).trim(),
       image,
-      github,
+      category: resolvedCategory,
+      github: github ? String(github).trim() : "",
       techStack: parsedTechStack,
-      liveLink: liveLink || "",
+      liveLink: liveLink ? String(liveLink).trim() : "",
       order: projectOrder
     });
 
@@ -77,47 +98,37 @@ export const createProject = async (req, res) => {
 export const updateProject = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, description, github, techStack, liveLink, order } = req.body;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid project ID format" });
+    }
+
+    const { title, description, category, github, techStack, liveLink, order } = req.body;
 
     const project = await Project.findById(id);
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    if (title) project.title = title;
-    if (description) project.description = description;
-    if (github) project.github = github;
-    if (liveLink !== undefined) project.liveLink = liveLink;
+    if (title !== undefined && String(title).trim()) project.title = String(title).trim();
+    if (description !== undefined && String(description).trim()) project.description = String(description).trim();
+    if (category !== undefined && String(category).trim()) project.category = String(category).trim();
+    if (github !== undefined) project.github = String(github).trim();
+    if (liveLink !== undefined) project.liveLink = String(liveLink).trim();
 
-    if (order !== undefined) {
+    if (order !== undefined && order !== "") {
       const parsedOrder = Number(order);
       if (!isNaN(parsedOrder)) {
         project.order = parsedOrder;
       }
     }
 
-    if (techStack) {
-      let parsedTechStack = [];
-      if (typeof techStack === "string") {
-        try {
-          parsedTechStack = JSON.parse(techStack);
-        } catch {
-          parsedTechStack = techStack.split(",").map(t => t.trim()).filter(Boolean);
-        }
-      } else if (Array.isArray(techStack)) {
-        parsedTechStack = techStack;
-      }
-      project.techStack = parsedTechStack;
+    if (techStack !== undefined) {
+      project.techStack = parseStringList(techStack, /,/);
     }
 
     if (req.file) {
-      // Delete old local file if it exists and is not empty
-      if (project.image) {
-        const oldPath = path.join(process.cwd(), project.image);
-        if (fs.existsSync(oldPath)) {
-          fs.unlinkSync(oldPath);
-        }
-      }
+      await deleteStoredAsset(project.image);
+      await persistUploadedAsset(req.file);
       project.image = `/uploads/images/${req.file.filename}`;
     }
 
@@ -136,20 +147,16 @@ export const updateProject = async (req, res) => {
 export const deleteProject = async (req, res) => {
   try {
     const { id } = req.params;
-    const project = await Project.findById(id);
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({ message: "Invalid project ID format" });
+    }
 
+    const project = await Project.findById(id);
     if (!project) {
       return res.status(404).json({ message: "Project not found" });
     }
 
-    // Delete associated image file from disk
-    if (project.image) {
-      const oldPath = path.join(process.cwd(), project.image);
-      if (fs.existsSync(oldPath)) {
-        fs.unlinkSync(oldPath);
-      }
-    }
-
+    await deleteStoredAsset(project.image);
     await Project.findByIdAndDelete(id);
     return res.status(200).json({ message: "Project deleted successfully" });
   } catch (error) {

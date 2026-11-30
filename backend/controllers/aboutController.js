@@ -1,6 +1,5 @@
 import About from "../models/about.js";
-import fs from "fs";
-import path from "path";
+import { persistUploadedAsset, deleteStoredAsset } from "../utils/fileHelper.js";
 
 // Get About Details
 export const getAbout = async (req, res) => {
@@ -101,16 +100,10 @@ export const updateProfileImage = async (req, res) => {
 
     // Delete old profile image if it exists
     if (about.profileImage) {
-      const oldPath = path.join(process.cwd(), about.profileImage);
-      if (fs.existsSync(oldPath)) {
-        try {
-          fs.unlinkSync(oldPath);
-        } catch (err) {
-          console.error("Failed to delete old profile image:", err.message);
-        }
-      }
+      await deleteStoredAsset(about.profileImage);
     }
 
+    await persistUploadedAsset(req.file);
     about.profileImage = `/uploads/images/${req.file.filename}`;
     await about.save();
     return res.status(200).json({ message: "Profile image updated successfully", about });
@@ -145,16 +138,10 @@ export const updateResume = async (req, res) => {
 
     // Delete old resume PDF if it exists
     if (about.resumeUrl) {
-      const oldPath = path.join(process.cwd(), about.resumeUrl);
-      if (fs.existsSync(oldPath)) {
-        try {
-          fs.unlinkSync(oldPath);
-        } catch (err) {
-          console.error("Failed to delete old resume PDF:", err.message);
-        }
-      }
+      await deleteStoredAsset(about.resumeUrl);
     }
 
+    await persistUploadedAsset(req.file);
     about.resumeUrl = `/uploads/resume/${req.file.filename}`;
     await about.save();
     return res.status(200).json({ message: "Resume updated successfully", about });
