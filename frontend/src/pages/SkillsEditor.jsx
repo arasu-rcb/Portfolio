@@ -35,7 +35,12 @@ import {
   FaGlobe,
   FaJs,
   FaGitAlt,
-  FaMicrosoft
+  FaMicrosoft,
+  FaSitemap,
+  FaLayerGroup,
+  FaExchangeAlt,
+  FaLock,
+  FaProjectDiagram
 } from "react-icons/fa";
 import {
   SiTailwindcss,
@@ -64,12 +69,19 @@ import {
   SiHeroku,
   SiDigitalocean,
   SiFigma,
-  SiGo
+  SiGo,
+  SiCisco
 } from "react-icons/si";
 
 const availableIcons = [
   "FaTools",
+  "SiCisco",
   "FaNetworkWired",
+  "FaSitemap",
+  "FaLayerGroup",
+  "FaExchangeAlt",
+  "FaLock",
+  "FaProjectDiagram",
   "FaServer",
   "FaMicrochip",
   "FaShieldAlt",
@@ -128,7 +140,13 @@ const availableIcons = [
 ];
 
 const iconComponentMap = {
+  SiCisco: <SiCisco />,
   FaNetworkWired: <FaNetworkWired />,
+  FaSitemap: <FaSitemap />,
+  FaLayerGroup: <FaLayerGroup />,
+  FaExchangeAlt: <FaExchangeAlt />,
+  FaLock: <FaLock />,
+  FaProjectDiagram: <FaProjectDiagram />,
   FaServer: <FaServer />,
   FaMicrochip: <FaMicrochip />,
   FaTools: <FaTools />,
@@ -207,9 +225,14 @@ const MAIN_CATEGORIES = [
 
 const presetSubcategoriesByMain = {
   "Networking & Cybersecurity": [
-    "Networking & Security",
-    "Hardware & Troubleshooting",
-    "Hardware & Networking"
+    "Networking Fundamentals",
+    "IP Addressing & Network Configuration",
+    "Networking Protocols",
+    "Routing & Switching",
+    "Network Security & Troubleshooting",
+    "Tools & Technologies",
+    "Cybersecurity",
+    "Hardware & Troubleshooting"
   ],
   "Web Development & Programming": [
     "Web Development",
@@ -225,7 +248,10 @@ const inferMainCategory = (category = "") => {
     c.includes("cyber") ||
     c.includes("security") ||
     c.includes("hardware") ||
-    c.includes("troubleshoot")
+    c.includes("troubleshoot") ||
+    c.includes("routing") ||
+    c.includes("ip address") ||
+    c === "tools & technologies"
   ) {
     return "Networking & Cybersecurity";
   }
@@ -296,8 +322,8 @@ const SkillsEditor = () => {
       name: "",
       percentage: 80,
       mainCategory: "Networking & Cybersecurity",
-      category: "Networking & Security",
-      icon: "FaTools"
+      category: "Networking Fundamentals",
+      icon: "FaNetworkWired"
     });
     setShowModal(true);
   };
@@ -567,7 +593,7 @@ const SkillsEditor = () => {
                     const newMain = e.target.value;
                     const defaultSub =
                       newMain === "Networking & Cybersecurity"
-                        ? "Networking & Security"
+                        ? "Networking Fundamentals"
                         : "Web Development";
                     setIsCustomCategory(false);
                     setFormData({
