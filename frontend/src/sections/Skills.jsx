@@ -69,14 +69,10 @@ import {
 } from "react-icons/si";
 
 const skillIconMap = {
-  "Network Protocols": <FaNetworkWired className="text-blue-400" />,
-  "Routing & Switching": <FaServer className="text-indigo-400" />,
-  "Hardware Assembly": <FaMicrochip className="text-purple-400" />,
-  "Troubleshooting": <FaTools className="text-yellow-500" />,
-  "Cyber Security (Basics)": <FaShieldAlt className="text-red-500" />,
   "Cisco Packet Tracer": <SiCisco className="text-cyan-400" />,
   "Windows Command Prompt": <FaWindows className="text-blue-400" />,
   "Linux Commands": <FaLinux className="text-yellow-500" />,
+  "Hardware Assembly": <FaMicrochip className="text-purple-400" />,
   "HTML": <FaHtml5 className="text-orange-500" />,
   "CSS": <FaCss3Alt className="text-blue-500" />,
   "React.js": <FaReact className="text-cyan-400" />,
@@ -190,91 +186,58 @@ const SKILL_CATEGORIES = [
   "Web Development & Programming"
 ];
 
-const NETWORKING_CONCEPT_ORDER = [
-  "Networking Fundamentals",
-  "IP Addressing & Network Configuration",
-  "Networking Protocols",
-  "Routing & Switching",
-  "Network Security & Troubleshooting"
-];
-
-const TOOLS_SUBCATEGORY = "Tools & Technologies";
-
-const CYBER_SUPPORT_ORDER = [
-  "Cybersecurity",
-  "Hardware & Troubleshooting",
-  "Networking & Security",
-  "Hardware & Networking"
-];
-
-const WEB_SUBCATEGORY_ORDER = [
-  "Web Development",
-  "Programming Languages",
-  "Tools"
-];
+const SUBCATEGORY_ORDER = {
+  "Networking & Cybersecurity": [
+    "Networking Fundamentals",
+    "IP Addressing & Network Configuration",
+    "Networking Tools & Commands",
+    "Cybersecurity Fundamentals",
+    "Hardware & Technical Support"
+  ],
+  "Web Development & Programming": [
+    "Web Development",
+    "Programming Languages",
+    "Tools"
+  ]
+};
 
 const staticFallbackSkills = [
-  // Networking Fundamentals
-  { name: "Computer Networking Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaNetworkWired" },
+  // 1. Networking Fundamentals
+  { name: "Computer Networking Basics", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaNetworkWired" },
   { name: "Network Types (LAN, WAN, MAN, PAN)", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaSitemap" },
   { name: "Network Topologies", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaProjectDiagram" },
   { name: "OSI Model (7 Layers)", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaLayerGroup" },
-  { name: "TCP/IP Model", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaLayerGroup" },
   { name: "Network Devices and Their Functions", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaServer" },
-  { name: "Network Communication Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaExchangeAlt" },
+  { name: "Network Cables and Connectors", mainCategory: "Networking & Cybersecurity", category: "Networking Fundamentals", icon: "FaExchangeAlt" },
 
-  // IP Addressing & Network Configuration
-  { name: "IPv4 Addressing", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaGlobe" },
-  { name: "IP Address Classes", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaGlobe" },
-  { name: "Public and Private IP Addresses", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaNetworkWired" },
-  { name: "Subnet Masks", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaServer" },
+  // 2. IP Addressing & Network Configuration
+  { name: "IPv4 Addressing Basics", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaGlobe" },
+  { name: "IP Address and Subnet Mask Basics", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaServer" },
   { name: "Subnetting Fundamentals", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaSitemap" },
   { name: "MAC Addressing", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaMicrochip" },
-  { name: "Default Gateway", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaNetworkWired" },
   { name: "Basic Network Configuration", mainCategory: "Networking & Cybersecurity", category: "IP Addressing & Network Configuration", icon: "FaTools" },
 
-  // Networking Protocols
-  { name: "TCP and UDP", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaExchangeAlt" },
-  { name: "ARP", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaNetworkWired" },
-  { name: "ICMP", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaTerminal" },
-  { name: "DNS", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaGlobe" },
-  { name: "DHCP", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaServer" },
-  { name: "HTTP and HTTPS", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaLock" },
-  { name: "FTP", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaExchangeAlt" },
-  { name: "SSH", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaTerminal" },
-  { name: "Common Network Ports and Protocols", mainCategory: "Networking & Cybersecurity", category: "Networking Protocols", icon: "FaNetworkWired" },
+  // 3. Networking Tools & Commands
+  { name: "Cisco Packet Tracer", mainCategory: "Networking & Cybersecurity", category: "Networking Tools & Commands", icon: "SiCisco" },
+  { name: "Windows Command Prompt", mainCategory: "Networking & Cybersecurity", category: "Networking Tools & Commands", icon: "FaWindows" },
+  { name: "Linux Commands", mainCategory: "Networking & Cybersecurity", category: "Networking Tools & Commands", icon: "FaLinux" },
+  { name: "Basic Network Commands (ipconfig, ping, tracert, nslookup)", mainCategory: "Networking & Cybersecurity", category: "Networking Tools & Commands", icon: "FaTerminal" },
 
-  // Routing & Switching
-  { name: "Routing Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Routing & Switching", icon: "FaSitemap" },
-  { name: "Switching Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Routing & Switching", icon: "FaServer" },
-  { name: "VLAN Configuration Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Routing & Switching", icon: "FaNetworkWired" },
-  { name: "VLAN Trunking", mainCategory: "Networking & Cybersecurity", category: "Routing & Switching", icon: "FaExchangeAlt" },
-  { name: "Inter-VLAN Routing Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Routing & Switching", icon: "FaProjectDiagram" },
-  { name: "Basic Router and Switch Configuration", mainCategory: "Networking & Cybersecurity", category: "Routing & Switching", icon: "FaTools" },
+  // 4. Cybersecurity Fundamentals
+  { name: "Cybersecurity Basics", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity Fundamentals", icon: "FaShieldAlt" },
+  { name: "Common Cyber Attacks", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity Fundamentals", icon: "FaLock" },
+  { name: "Basic Attack Prevention Methods", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity Fundamentals", icon: "FaShieldAlt" },
+  { name: "Network Security Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity Fundamentals", icon: "FaNetworkWired" },
 
-  // Network Security & Troubleshooting
-  { name: "ACL Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Network Security & Troubleshooting", icon: "FaLock" },
-  { name: "Firewall Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Network Security & Troubleshooting", icon: "FaShieldAlt" },
-  { name: "NAT", mainCategory: "Networking & Cybersecurity", category: "Network Security & Troubleshooting", icon: "FaExchangeAlt" },
-  { name: "LAN Troubleshooting", mainCategory: "Networking & Cybersecurity", category: "Network Security & Troubleshooting", icon: "FaTools" },
-  { name: "Network Connectivity Troubleshooting", mainCategory: "Networking & Cybersecurity", category: "Network Security & Troubleshooting", icon: "FaNetworkWired" },
-  { name: "Basic Network Diagnostics", mainCategory: "Networking & Cybersecurity", category: "Network Security & Troubleshooting", icon: "FaTerminal" },
-  { name: "Network Troubleshooting Methodology", mainCategory: "Networking & Cybersecurity", category: "Network Security & Troubleshooting", icon: "FaTools" },
+  // 5. Hardware & Technical Support
+  { name: "Computer Hardware Fundamentals", mainCategory: "Networking & Cybersecurity", category: "Hardware & Technical Support", icon: "FaMicrochip" },
+  { name: "Hardware Assembly", mainCategory: "Networking & Cybersecurity", category: "Hardware & Technical Support", icon: "FaMicrochip" },
+  { name: "Desktop and Peripheral Support", mainCategory: "Networking & Cybersecurity", category: "Hardware & Technical Support", icon: "FaTools" },
+  { name: "Printer and Scanner Troubleshooting", mainCategory: "Networking & Cybersecurity", category: "Hardware & Technical Support", icon: "FaTools" },
+  { name: "Basic Hardware Troubleshooting", mainCategory: "Networking & Cybersecurity", category: "Hardware & Technical Support", icon: "FaTools" },
+  { name: "Basic Internet Connectivity Troubleshooting", mainCategory: "Networking & Cybersecurity", category: "Hardware & Technical Support", icon: "FaGlobe" },
 
-  // Tools & Technologies
-  { name: "Cisco Packet Tracer", mainCategory: "Networking & Cybersecurity", category: "Tools & Technologies", icon: "SiCisco" },
-  { name: "Windows Command Prompt", mainCategory: "Networking & Cybersecurity", category: "Tools & Technologies", icon: "FaWindows" },
-  { name: "Linux Commands", mainCategory: "Networking & Cybersecurity", category: "Tools & Technologies", icon: "FaLinux" },
-
-  // Cybersecurity & Hardware Support
-  { name: "Cyber Security (Basics)", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity", icon: "FaShieldAlt" },
-  { name: "Cyber Threat Intelligence", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity", icon: "FaShieldAlt" },
-  { name: "Network Behavior Analysis", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity", icon: "FaNetworkWired" },
-  { name: "Cyber Attack Detection Concepts", mainCategory: "Networking & Cybersecurity", category: "Cybersecurity", icon: "FaLock" },
-  { name: "Hardware Assembly", mainCategory: "Networking & Cybersecurity", category: "Hardware & Troubleshooting", icon: "FaMicrochip" },
-  { name: "Troubleshooting", mainCategory: "Networking & Cybersecurity", category: "Hardware & Troubleshooting", icon: "FaTools" },
-
-  // Web Development & Programming
+  // Web Development & Programming (unchanged)
   { name: "HTML", mainCategory: "Web Development & Programming", category: "Web Development", icon: "FaHtml5" },
   { name: "CSS", mainCategory: "Web Development & Programming", category: "Web Development", icon: "FaCss3Alt" },
   { name: "React.js", mainCategory: "Web Development & Programming", category: "Web Development", icon: "FaReact" },
@@ -299,10 +262,8 @@ const resolveSkillMainCategory = (skill) => {
     cat.includes("cyber") ||
     cat.includes("security") ||
     cat.includes("hardware") ||
-    cat.includes("troubleshoot") ||
-    cat.includes("routing") ||
-    cat.includes("ip address") ||
-    cat === "tools & technologies"
+    cat.includes("support") ||
+    cat.includes("ip address")
   ) {
     return "Networking & Cybersecurity";
   }
@@ -359,52 +320,13 @@ const Skills = () => {
     (s) => resolveSkillMainCategory(s) === activeCategory
   );
 
+  const preferredOrder = SUBCATEGORY_ORDER[activeCategory] || [];
   const uniqueSubcategories = Array.from(
     new Set(filteredSkills.map((s) => s.category || "General"))
   );
-
-  const renderCategoryCards = (categories, compact = false) => (
-    <div className="grid gap-6 grid-cols-1 md:grid-cols-2">
-      {categories.map((cat) => {
-        const catSkills = filteredSkills.filter(
-          (s) => (s.category || "General") === cat
-        );
-        if (catSkills.length === 0) return null;
-        return (
-          <SkillCard key={cat} title={cat} compact={compact}>
-            {catSkills.map((skill, idx) => (
-              <Skill
-                key={skill._id || `${cat}-${skill.name}-${idx}`}
-                icon={renderSkillIcon(skill)}
-                name={skill.name}
-                compact={compact}
-              />
-            ))}
-          </SkillCard>
-        );
-      })}
-    </div>
-  );
-
-  // Split Networking & Cybersecurity cleanly into Networking Concepts, Tools & Technologies, and Cybersecurity & Hardware Support
-  const networkingConceptCats = NETWORKING_CONCEPT_ORDER.filter((c) =>
-    uniqueSubcategories.includes(c)
-  );
-  const hasToolsCat = uniqueSubcategories.includes(TOOLS_SUBCATEGORY);
-  const cyberSupportCats = [
-    ...CYBER_SUPPORT_ORDER.filter((c) => uniqueSubcategories.includes(c)),
-    ...uniqueSubcategories.filter(
-      (c) =>
-        !NETWORKING_CONCEPT_ORDER.includes(c) &&
-        c !== TOOLS_SUBCATEGORY &&
-        !CYBER_SUPPORT_ORDER.includes(c)
-    )
-  ];
-
-  // Preserve exact Web Development & Programming order
-  const webOrderedCats = [
-    ...WEB_SUBCATEGORY_ORDER.filter((c) => uniqueSubcategories.includes(c)),
-    ...uniqueSubcategories.filter((c) => !WEB_SUBCATEGORY_ORDER.includes(c))
+  const orderedCategories = [
+    ...preferredOrder.filter((c) => uniqueSubcategories.includes(c)),
+    ...uniqueSubcategories.filter((c) => !preferredOrder.includes(c))
   ];
 
   return (
@@ -453,46 +375,10 @@ const Skills = () => {
           })}
         </div>
 
-        {/* Skills Content */}
-        {uniqueSubcategories.length === 0 ? (
+        {/* Skills Grid */}
+        {orderedCategories.length === 0 ? (
           <div className="border border-gray-700 dark:border-gray-300 rounded-2xl p-8 text-center bg-gray-800 dark:bg-gray-100 text-gray-400 dark:text-gray-600 text-sm">
             No skills added in {activeCategory} yet.
-          </div>
-        ) : activeCategory === "Networking & Cybersecurity" ? (
-          <div
-            className={`space-y-10 transition-all duration-700 ${
-              visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-            }`}
-          >
-            {/* A. Networking Concepts */}
-            {networkingConceptCats.length > 0 && (
-              <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-yellow-400 dark:text-blue-600 mb-4">
-                  Networking Concepts
-                </h4>
-                {renderCategoryCards(networkingConceptCats, true)}
-              </div>
-            )}
-
-            {/* B. Tools & Technologies (presented separately from networking concepts) */}
-            {hasToolsCat && (
-              <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-yellow-400 dark:text-blue-600 mb-4">
-                  Networking Tools & Technologies
-                </h4>
-                {renderCategoryCards([TOOLS_SUBCATEGORY], false)}
-              </div>
-            )}
-
-            {/* C. Cybersecurity & Technical Support */}
-            {cyberSupportCats.length > 0 && (
-              <div>
-                <h4 className="text-xs font-semibold uppercase tracking-wider text-yellow-400 dark:text-blue-600 mb-4">
-                  Cybersecurity & Technical Support
-                </h4>
-                {renderCategoryCards(cyberSupportCats, false)}
-              </div>
-            )}
           </div>
         ) : (
           <div
@@ -500,7 +386,7 @@ const Skills = () => {
               visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
             }`}
           >
-            {webOrderedCats.map((cat) => {
+            {orderedCategories.map((cat) => {
               const catSkills = filteredSkills.filter(
                 (s) => (s.category || "General") === cat
               );
@@ -526,21 +412,17 @@ const Skills = () => {
 
 /* ---------- Reusable Components ---------- */
 
-const SkillCard = ({ title, children, compact = false }) => (
-  <div className="border border-gray-700 dark:border-gray-300 rounded-2xl p-6 transition hover:border-yellow-400/60 dark:hover:border-blue-500/60 bg-gray-800 dark:bg-gray-100">
-    <h4 className="text-lg sm:text-xl font-semibold text-white dark:text-gray-900 mb-4">{title}</h4>
-    <div className={`grid grid-cols-1 ${compact ? "sm:grid-cols-2 gap-2.5" : "sm:grid-cols-2 gap-4"}`}>
-      {children}
-    </div>
+const SkillCard = ({ title, children }) => (
+  <div className="border border-gray-700 dark:border-gray-300 rounded-2xl p-6 transition transform hover:scale-[1.02] bg-gray-800 dark:bg-gray-100 h-full">
+    <h4 className="text-xl font-semibold text-white dark:text-gray-900 mb-5">{title}</h4>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">{children}</div>
   </div>
 );
 
-const Skill = ({ icon, name, compact = false }) => (
-  <div className={`flex items-center gap-3 ${compact ? "p-1.5" : "p-2"} rounded-md hover:bg-gray-700/40 dark:hover:bg-gray-200 transition`}>
-    <span className={`${compact ? "text-lg" : "text-2xl"} flex-shrink-0`}>{icon}</span>
-    <p className={`text-white dark:text-gray-900 font-medium ${compact ? "text-xs sm:text-sm leading-snug" : "text-sm sm:text-base"}`}>
-      {name}
-    </p>
+const Skill = ({ icon, name }) => (
+  <div className="flex items-center gap-3 p-2 rounded-md hover:bg-gray-700/40 dark:hover:bg-gray-200 transition">
+    <span className="text-xl flex-shrink-0">{icon}</span>
+    <p className="text-white dark:text-gray-900 text-sm sm:text-base font-medium leading-snug">{name}</p>
   </div>
 );
 

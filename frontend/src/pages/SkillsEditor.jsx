@@ -227,12 +227,9 @@ const presetSubcategoriesByMain = {
   "Networking & Cybersecurity": [
     "Networking Fundamentals",
     "IP Addressing & Network Configuration",
-    "Networking Protocols",
-    "Routing & Switching",
-    "Network Security & Troubleshooting",
-    "Tools & Technologies",
-    "Cybersecurity",
-    "Hardware & Troubleshooting"
+    "Networking Tools & Commands",
+    "Cybersecurity Fundamentals",
+    "Hardware & Technical Support"
   ],
   "Web Development & Programming": [
     "Web Development",
@@ -248,10 +245,8 @@ const inferMainCategory = (category = "") => {
     c.includes("cyber") ||
     c.includes("security") ||
     c.includes("hardware") ||
-    c.includes("troubleshoot") ||
-    c.includes("routing") ||
-    c.includes("ip address") ||
-    c === "tools & technologies"
+    c.includes("support") ||
+    c.includes("ip address")
   ) {
     return "Networking & Cybersecurity";
   }

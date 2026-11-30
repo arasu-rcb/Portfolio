@@ -74,34 +74,12 @@ const migrate = async () => {
       console.log("Updated About Me description.");
     }
 
-    // 2. Migrate Networking & Cybersecurity skills without touching Web Development & Programming skills
-    // Update the two old generic labels in-place to avoid duplicates with new subcategories
-    await Skill.findOneAndUpdate(
-      { name: "Network Protocols", mainCategory: "Networking & Cybersecurity" },
-      {
-        name: "Computer Networking Fundamentals",
-        mainCategory: "Networking & Cybersecurity",
-        category: "Networking Fundamentals",
-        icon: "FaNetworkWired"
-      }
-    );
-    await Skill.findOneAndUpdate(
-      { name: "Routing & Switching", mainCategory: "Networking & Cybersecurity" },
-      {
-        name: "Routing Fundamentals",
-        mainCategory: "Networking & Cybersecurity",
-        category: "Routing & Switching",
-        icon: "FaSitemap"
-      }
-    );
-    await Skill.findOneAndUpdate(
-      { name: "Cyber Security (Basics)" },
-      {
-        mainCategory: "Networking & Cybersecurity",
-        category: "Cybersecurity",
-        icon: "FaShieldAlt"
-      }
-    );
+    // 2. Replace Networking & Cybersecurity skills with revised 5-category list while leaving Web Development & Programming untouched
+    const targetNames = NETWORKING_CYBER_SKILLS.map((s) => s.name);
+    await Skill.deleteMany({
+      mainCategory: "Networking & Cybersecurity",
+      name: { $nin: targetNames }
+    });
 
     let addedNetworkingCount = 0;
     for (const skillData of NETWORKING_CYBER_SKILLS) {
