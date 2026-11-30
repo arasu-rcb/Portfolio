@@ -5,7 +5,7 @@ import About from "./models/about.js";
 import Skill from "./models/skill.js";
 import Experience from "./models/experience.js";
 import Project from "./models/project.js";
-import { WORK_EXPERIENCE_ENTRY } from "./seed/experienceSeed.js";
+import { WORK_EXPERIENCE_ENTRY, INTERNSHIP_ENTRIES } from "./seed/experienceSeed.js";
 import { NETWORKING_CYBER_SKILLS } from "./seed/skillSeed.js";
 
 dotenv.config();
@@ -121,16 +121,7 @@ const migrate = async () => {
     const totalSkills = await Skill.countDocuments();
     console.log(`Skills migrated (${addedNetworkingCount} added, ${totalSkills} total; Web Development & Programming untouched).`);
 
-    // 3. Migrate Experiences to experienceType + category and ensure real Work Experience entry exists
-    const experiences = await Experience.find();
-    for (const exp of experiences) {
-      if (exp.experienceType === "Work") continue;
-      const { experienceType, category } = classifyExperience(exp);
-      exp.experienceType = experienceType;
-      exp.category = category;
-      await exp.save();
-    }
-
+    // 3. Migrate Experiences to updated Work & Internship details
     const workExists = await Experience.findOne({
       company: WORK_EXPERIENCE_ENTRY.company,
       role: WORK_EXPERIENCE_ENTRY.role,
@@ -139,6 +130,43 @@ const migrate = async () => {
     if (!workExists) {
       await new Experience(WORK_EXPERIENCE_ENTRY).save();
       console.log("Added Work Experience entry: Residential Desktop Service Engineer.");
+    }
+
+    for (const internship of INTERNSHIP_ENTRIES) {
+      const { matchCompany, ...fields } = internship;
+      const existing = await Experience.findOne({
+        $or: [
+          { company: matchCompany },
+          { certificateUrl: fields.certificateUrl }
+        ]
+      });
+      if (existing) {
+        existing.company = fields.company;
+        existing.role = fields.role;
+        existing.duration = existing.duration || fields.duration;
+        existing.description = fields.description;
+        existing.type = fields.type;
+        existing.employmentType = fields.employmentType;
+        existing.experienceType = fields.experienceType;
+        existing.category = fields.category;
+        existing.responsibilities = fields.responsibilities;
+        existing.technologies = fields.technologies;
+        if (!existing.certificateUrl) {
+          existing.certificateUrl = fields.certificateUrl;
+        }
+        await existing.save();
+      } else {
+        await new Experience(fields).save();
+      }
+    }
+
+    const experiences = await Experience.find();
+    for (const exp of experiences) {
+      if (exp.experienceType === "Work" || exp.experienceType === "Internship") continue;
+      const { experienceType, category } = classifyExperience(exp);
+      exp.experienceType = experienceType;
+      exp.category = category;
+      await exp.save();
     }
     console.log(`Migrated ${experiences.length} experience documents.`);
 

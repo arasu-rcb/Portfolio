@@ -59,38 +59,85 @@ const staticExperiences = [
     isStatic: true
   },
   {
-    role: "Cyber Security",
-    company: "Teachnook",
-    type: "Remote",
+    role: "Cybersecurity Intern",
+    company: "Teachnook Innovations",
+    type: "On-Site",
+    employmentType: "Internship",
     experienceType: "Internship",
     category: "Networking & Cybersecurity",
     duration: "November 2022 – December 2022",
-    description: "Gained foundational experience in cyber threat intelligence and network behaviors.",
-    technologies: ["Cyber Security", "Network Analysis"],
+    description:
+      "Gained foundational theoretical knowledge of computer networking and cybersecurity, focusing on common cyber attacks, security risks and methods of preventing potential threats.",
+    responsibilities: [
+      "Computer networking fundamentals.",
+      "Understanding different types of cyber attacks.",
+      "Learning about potential network and system security risks.",
+      "Studying basic cyber attack prevention methods.",
+      "Understanding cybersecurity practices and network security fundamentals."
+    ],
+    technologies: [
+      "Networking Fundamentals",
+      "Cybersecurity",
+      "Cyber Attacks",
+      "Attack Prevention",
+      "Network Security"
+    ],
     certificateUrl: Teachnook,
     isStatic: true
   },
   {
-    role: "Java Full Stack Development",
-    company: "VCodesz Innovated Ideas, Chennai",
+    role: "Java Developer Intern",
+    company: "VCodez Innovated Ideas",
     type: "On-Site",
+    employmentType: "Internship",
     experienceType: "Internship",
     category: "Web Development & Programming",
     duration: "April 2025 – June 2025",
-    description: "Developed and built full-stack web platforms using Java core technologies.",
-    technologies: ["Java", "Web Development", "SQL"],
+    description:
+      "Gained practical training in Java Full Stack Development, focusing on web application development, database integration, API handling and application troubleshooting.",
+    responsibilities: [
+      "Java programming and Full Stack Development fundamentals.",
+      "Web application development.",
+      "Database integration and connectivity.",
+      "API handling and application troubleshooting.",
+      "Problem-solving and debugging."
+    ],
+    technologies: [
+      "Java",
+      "Full Stack Development",
+      "Database Integration",
+      "API Handling",
+      "Debugging"
+    ],
     certificateUrl: Vcodez,
     isStatic: true
   },
   {
-    role: "MERN Stack Development",
-    company: "CodeTech IT Solutions, Telangana",
-    type: "Remote",
+    role: "MERN Stack Developer Intern",
+    company: "CodeTech IT Solutions",
+    type: "On-Site",
+    employmentType: "Internship",
     experienceType: "Internship",
     category: "Web Development & Programming",
     duration: "September 2025 – December 2025",
-    description: "Constructed responsive layouts and secure database interfaces using the MERN stack.",
-    technologies: ["MongoDB", "Express.js", "React.js", "Node.js"],
+    description:
+      "Gained practical training in MERN Stack Development, focusing on frontend and backend development, database connectivity and API integration.",
+    responsibilities: [
+      "MongoDB database fundamentals.",
+      "Express.js and Node.js backend development.",
+      "React.js frontend development.",
+      "Frontend and backend integration.",
+      "REST API handling and database connectivity.",
+      "Application debugging and troubleshooting."
+    ],
+    technologies: [
+      "MongoDB",
+      "Express.js",
+      "React.js",
+      "Node.js",
+      "REST APIs",
+      "Full Stack Development"
+    ],
     certificateUrl: CodeTech,
     isStatic: true
   }
