@@ -51,9 +51,7 @@ const ProfileEditor = () => {
     data.append("profileImage", selectedFile);
 
     try {
-      const res = await API.put("/about/profile-image", data, {
-        headers: { "Content-Type": "multipart/form-data" }
-      });
+      const res = await API.put("/about/profile-image", data);
       setMessage({ text: "Profile image updated successfully! ✅", isError: false });
       if (res.data && res.data.about && res.data.about.profileImage) {
         setProfileImage(getAssetUrl(res.data.about.profileImage));

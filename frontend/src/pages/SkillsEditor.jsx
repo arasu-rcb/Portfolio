@@ -398,14 +398,10 @@ const SkillsEditor = () => {
 
     try {
       if (editId) {
-        await API.put(`/skills/${editId}`, data, {
-          headers: { "Content-Type": "multipart/form-data" }
-        });
+        await API.put(`/skills/${editId}`, data);
         setMessage({ text: "Skill updated successfully! ✅", isError: false });
       } else {
-        await API.post("/skills", data, {
-          headers: { "Content-Type": "multipart/form-data" }
-        });
+        await API.post("/skills", data);
         setMessage({ text: "Skill added successfully! ✅", isError: false });
       }
       setShowModal(false);

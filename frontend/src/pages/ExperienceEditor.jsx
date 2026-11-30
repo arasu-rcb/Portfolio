@@ -170,14 +170,10 @@ const ExperienceEditor = () => {
 
     try {
       if (editId) {
-        await API.put(`/experience/${editId}`, data, {
-          headers: { "Content-Type": "multipart/form-data" }
-        });
+        await API.put(`/experience/${editId}`, data);
         setMessage({ text: "Experience updated successfully! ✅", isError: false });
       } else {
-        await API.post("/experience", data, {
-          headers: { "Content-Type": "multipart/form-data" }
-        });
+        await API.post("/experience", data);
         setMessage({ text: "Experience added successfully! ✅", isError: false });
       }
       setShowModal(false);

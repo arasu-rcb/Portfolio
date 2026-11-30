@@ -55,9 +55,7 @@ const ResumeEditor = () => {
     data.append("resume", selectedFile);
 
     try {
-      const res = await API.put("/about/resume", data, {
-        headers: { "Content-Type": "multipart/form-data" }
-      });
+      const res = await API.put("/about/resume", data);
       setMessage({ text: "Resume updated successfully! ✅", isError: false });
       if (res.data && res.data.about && res.data.about.resumeUrl) {
         setResumeUrl(res.data.about.resumeUrl);

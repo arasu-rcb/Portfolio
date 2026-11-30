@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../utils/api";
+import API, { isTokenValid, clearAdminSession } from "../utils/api";
 import { FaEnvelope, FaLock, FaSignInAlt } from "react-icons/fa";
 
 const AdminLogin = () => {
@@ -10,11 +10,13 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  // If already logged in, redirect straight to dashboard
+  // If already logged in with a valid token, redirect straight to dashboard
   useEffect(() => {
     const token = localStorage.getItem("adminToken");
-    if (token) {
+    if (isTokenValid(token)) {
       navigate("/admin/dashboard");
+    } else if (token) {
+      clearAdminSession();
     }
   }, [navigate]);
 

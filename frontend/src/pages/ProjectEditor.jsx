@@ -157,14 +157,10 @@ const ProjectEditor = () => {
 
     try {
       if (editId) {
-        await API.put(`/projects/${editId}`, data, {
-          headers: { "Content-Type": "multipart/form-data" }
-        });
+        await API.put(`/projects/${editId}`, data);
         setMessage({ text: "Project updated successfully! ✅", isError: false });
       } else {
-        await API.post("/projects", data, {
-          headers: { "Content-Type": "multipart/form-data" }
-        });
+        await API.post("/projects", data);
         setMessage({ text: "Project added successfully! ✅", isError: false });
       }
       setShowModal(false);
