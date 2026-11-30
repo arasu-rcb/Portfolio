@@ -1,10 +1,44 @@
 import Experience from "../models/experience.js";
 
+export const WORK_EXPERIENCE_ENTRY = {
+  company: "Ascent E Digit Solutions",
+  role: "Residential Desktop Service Engineer",
+  location: "High Court, Chennai",
+  employmentType: "Full-time",
+  duration: "",
+  description:
+    "Providing on-site desktop hardware, peripheral, printer, scanner, display system, and internet connectivity support at the High Court, Chennai.",
+  type: "On-Site",
+  experienceType: "Work",
+  category: "",
+  responsibilities: [
+    "Printer and scanner troubleshooting and technical support.",
+    "Desktop hardware and peripheral support.",
+    "Printer connectivity and configuration.",
+    "Keyboard, mouse and other peripheral troubleshooting.",
+    "Basic desktop setup and assembly.",
+    "Technical assistance for display systems in court halls.",
+    "Basic internet connectivity troubleshooting.",
+    "On-site technical support and maintenance."
+  ],
+  technologies: [
+    "Desktop Hardware",
+    "Printers & Scanners",
+    "Peripherals",
+    "Display Systems",
+    "Internet Troubleshooting",
+    "On-Site Support"
+  ],
+  achievements: "",
+  certificateUrl: ""
+};
+
 export const seedExperience = async () => {
   try {
     const experienceCount = await Experience.countDocuments();
     if (experienceCount === 0) {
       const defaultExperience = [
+        WORK_EXPERIENCE_ENTRY,
         {
           company: "Teachnook",
           role: "Cyber Security",

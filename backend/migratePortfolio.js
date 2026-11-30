@@ -5,6 +5,7 @@ import About from "./models/about.js";
 import Skill from "./models/skill.js";
 import Experience from "./models/experience.js";
 import Project from "./models/project.js";
+import { WORK_EXPERIENCE_ENTRY } from "./seed/experienceSeed.js";
 
 dotenv.config();
 
@@ -111,13 +112,24 @@ const migrate = async () => {
     }
     console.log(`Migrated ${skills.length} skill documents.`);
 
-    // 3. Migrate Experiences to experienceType + category
+    // 3. Migrate Experiences to experienceType + category and ensure real Work Experience entry exists
     const experiences = await Experience.find();
     for (const exp of experiences) {
+      if (exp.experienceType === "Work") continue;
       const { experienceType, category } = classifyExperience(exp);
       exp.experienceType = experienceType;
       exp.category = category;
       await exp.save();
+    }
+
+    const workExists = await Experience.findOne({
+      company: WORK_EXPERIENCE_ENTRY.company,
+      role: WORK_EXPERIENCE_ENTRY.role,
+      experienceType: "Work"
+    });
+    if (!workExists) {
+      await new Experience(WORK_EXPERIENCE_ENTRY).save();
+      console.log("Added Work Experience entry: Residential Desktop Service Engineer.");
     }
     console.log(`Migrated ${experiences.length} experience documents.`);
 

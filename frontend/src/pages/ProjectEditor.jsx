@@ -271,18 +271,18 @@ const ProjectEditor = () => {
                 className="bg-gray-900 dark:bg-white border border-gray-800 dark:border-gray-200 rounded-2xl overflow-hidden hover:border-yellow-400/40 dark:hover:border-blue-500/40 transition flex flex-col justify-between dark:shadow-md"
               >
                 <div>
-                  <div className="relative">
-                    <img
-                      src={getAssetUrl(project.image)}
-                      alt={project.title}
-                      className="w-full h-40 object-contain bg-white dark:bg-gray-50 border-b border-gray-800 dark:border-gray-200"
-                    />
-                    <span className="absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-gray-900/90 dark:bg-white/95 text-yellow-400 dark:text-blue-600 border border-gray-700 dark:border-gray-200">
-                      {project.category || "Web Development"}
-                    </span>
-                  </div>
+                  <img
+                    src={getAssetUrl(project.image)}
+                    alt={project.title}
+                    className="w-full h-40 object-contain bg-white dark:bg-gray-50 border-b border-gray-800 dark:border-gray-200"
+                  />
                   <div className="p-5 space-y-3">
-                    <h4 className="text-md font-bold text-white dark:text-gray-900 leading-snug truncate">{project.title}</h4>
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-md font-bold text-white dark:text-gray-900 leading-snug truncate">{project.title}</h4>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-yellow-400/10 dark:bg-blue-50 text-yellow-400 dark:text-blue-600 border border-yellow-400/30 dark:border-blue-200 whitespace-nowrap">
+                        {project.category || "Web Development"}
+                      </span>
+                    </div>
                     <p className="text-xs text-gray-400 dark:text-gray-600 line-clamp-3 leading-relaxed">{project.description}</p>
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {project.techStack?.map((tech, idx) => (

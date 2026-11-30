@@ -36,6 +36,8 @@ export const createExperience = async (req, res) => {
       company,
       role,
       duration,
+      location,
+      employmentType,
       description,
       type,
       experienceType,
@@ -45,8 +47,8 @@ export const createExperience = async (req, res) => {
       achievements
     } = req.body;
 
-    if (!company || !role || !duration) {
-      return res.status(400).json({ message: "Company/Institute, designation, and duration are required" });
+    if (!company || !role) {
+      return res.status(400).json({ message: "Company/Organization and designation are required" });
     }
 
     const resolvedExperienceType = experienceType || "Internship";
@@ -54,9 +56,14 @@ export const createExperience = async (req, res) => {
       return res.status(400).json({ message: "Experience type must be Work or Internship" });
     }
 
-    const resolvedCategory = category || "Web Development & Programming";
-    if (!VALID_CATEGORIES.includes(resolvedCategory)) {
-      return res.status(400).json({ message: "Invalid experience technical category" });
+    let resolvedCategory = category ? String(category).trim() : "";
+    if (resolvedExperienceType === "Internship") {
+      if (!resolvedCategory) resolvedCategory = "Web Development & Programming";
+      if (!VALID_CATEGORIES.includes(resolvedCategory)) {
+        return res.status(400).json({ message: "Invalid internship technical category" });
+      }
+    } else if (resolvedCategory && !VALID_CATEGORIES.includes(resolvedCategory)) {
+      return res.status(400).json({ message: "Invalid technical category" });
     }
 
     let certificateUrl = "";
@@ -68,9 +75,11 @@ export const createExperience = async (req, res) => {
     const newExperience = new Experience({
       company: String(company).trim(),
       role: String(role).trim(),
-      duration: String(duration).trim(),
+      duration: duration ? String(duration).trim() : "",
+      location: location ? String(location).trim() : "",
+      employmentType: employmentType ? String(employmentType).trim() : "",
       description: description ? String(description).trim() : "",
-      type: type || "Remote",
+      type: type || "On-Site",
       experienceType: resolvedExperienceType,
       category: resolvedCategory,
       responsibilities: parseStringList(responsibilities, /\n/),
@@ -102,6 +111,8 @@ export const updateExperience = async (req, res) => {
       company,
       role,
       duration,
+      location,
+      employmentType,
       description,
       type,
       experienceType,
@@ -118,7 +129,9 @@ export const updateExperience = async (req, res) => {
 
     if (company !== undefined && String(company).trim()) experience.company = String(company).trim();
     if (role !== undefined && String(role).trim()) experience.role = String(role).trim();
-    if (duration !== undefined && String(duration).trim()) experience.duration = String(duration).trim();
+    if (duration !== undefined) experience.duration = String(duration).trim();
+    if (location !== undefined) experience.location = String(location).trim();
+    if (employmentType !== undefined) experience.employmentType = String(employmentType).trim();
     if (description !== undefined) experience.description = String(description).trim();
     if (type !== undefined && String(type).trim()) experience.type = String(type).trim();
 
@@ -130,10 +143,11 @@ export const updateExperience = async (req, res) => {
     }
 
     if (category !== undefined) {
-      if (!VALID_CATEGORIES.includes(category)) {
+      const cleanedCategory = String(category).trim();
+      if (cleanedCategory && !VALID_CATEGORIES.includes(cleanedCategory)) {
         return res.status(400).json({ message: "Invalid experience technical category" });
       }
-      experience.category = category;
+      experience.category = cleanedCategory;
     }
 
     if (responsibilities !== undefined) {

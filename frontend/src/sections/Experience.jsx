@@ -6,7 +6,9 @@ import {
   FaFileAlt,
   FaShieldAlt,
   FaGraduationCap,
-  FaTrophy
+  FaTrophy,
+  FaMapMarkerAlt,
+  FaDesktop
 } from "react-icons/fa";
 import Vcodez from "../assets/Vcodez.pdf";
 import CodeTech from "../assets/CodeTech.pdf";
@@ -18,12 +20,44 @@ const EXPERIENCE_TYPES = [
   { key: "Internship", label: "Internship Experience", icon: <FaGraduationCap /> }
 ];
 
-const EXPERIENCE_CATEGORIES = [
+const INTERNSHIP_CATEGORIES = [
   "Networking & Cybersecurity",
   "Web Development & Programming"
 ];
 
 const staticExperiences = [
+  {
+    role: "Residential Desktop Service Engineer",
+    company: "Ascent E Digit Solutions",
+    location: "High Court, Chennai",
+    employmentType: "Full-time",
+    type: "On-Site",
+    experienceType: "Work",
+    category: "",
+    duration: "",
+    description:
+      "Providing on-site desktop hardware, peripheral, printer, scanner, display system, and internet connectivity support at the High Court, Chennai.",
+    responsibilities: [
+      "Printer and scanner troubleshooting and technical support.",
+      "Desktop hardware and peripheral support.",
+      "Printer connectivity and configuration.",
+      "Keyboard, mouse and other peripheral troubleshooting.",
+      "Basic desktop setup and assembly.",
+      "Technical assistance for display systems in court halls.",
+      "Basic internet connectivity troubleshooting.",
+      "On-site technical support and maintenance."
+    ],
+    technologies: [
+      "Desktop Hardware",
+      "Printers & Scanners",
+      "Peripherals",
+      "Display Systems",
+      "Internet Troubleshooting",
+      "On-Site Support"
+    ],
+    certificateUrl: "",
+    isStatic: true
+  },
   {
     role: "Cyber Security",
     company: "Teachnook",
@@ -62,9 +96,12 @@ const staticExperiences = [
   }
 ];
 
-const getExperienceIcon = (role = "", category = "") => {
+const getExperienceIcon = (role = "", category = "", experienceType = "") => {
   const r = role.toLowerCase();
   const c = category.toLowerCase();
+  if (r.includes("desktop") || r.includes("service engineer") || r.includes("support")) {
+    return <FaDesktop />;
+  }
   if (r.includes("security") || r.includes("cyber") || c.includes("cyber") || c.includes("network")) {
     return <FaShieldAlt />;
   }
@@ -74,6 +111,7 @@ const getExperienceIcon = (role = "", category = "") => {
   if (r.includes("mern") || r.includes("backend") || r.includes("node") || r.includes("server")) {
     return <FaServer />;
   }
+  if (experienceType === "Internship") return <FaGraduationCap />;
   return <FaBriefcase />;
 };
 
@@ -82,7 +120,7 @@ const Experience = () => {
   const [visible, setVisible] = useState(false);
   const [expList, setExpList] = useState([]);
   const [activeExperienceType, setActiveExperienceType] = useState("Work");
-  const [activeCategory, setActiveCategory] = useState("Networking & Cybersecurity");
+  const [activeInternshipCategory, setActiveInternshipCategory] = useState("Networking & Cybersecurity");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -130,13 +168,18 @@ const Experience = () => {
 
   const handleExperienceTypeChange = (typeKey) => {
     setActiveExperienceType(typeKey);
-    setActiveCategory("Networking & Cybersecurity");
+    if (typeKey === "Internship") {
+      setActiveInternshipCategory("Networking & Cybersecurity");
+    }
   };
 
   const filteredExperiences = expList.filter((exp) => {
     const expType = exp.experienceType || "Internship";
+    if (activeExperienceType === "Work") {
+      return expType === "Work";
+    }
     const expCategory = exp.category || "Web Development & Programming";
-    return expType === activeExperienceType && expCategory === activeCategory;
+    return expType === "Internship" && expCategory === activeInternshipCategory;
   });
 
   const activeTypeLabel =
@@ -161,7 +204,9 @@ const Experience = () => {
 
         {/* Main Experience Type Switcher: Work Experience vs Internship Experience */}
         <div
-          className={`flex flex-wrap justify-center gap-3 mb-5 transition-all duration-700 ${
+          className={`flex flex-wrap justify-center gap-3 ${
+            activeExperienceType === "Internship" ? "mb-5" : "mb-12"
+          } transition-all duration-700 ${
             visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           }`}
           role="tablist"
@@ -189,43 +234,47 @@ const Experience = () => {
           })}
         </div>
 
-        {/* Subcategory Switcher: Networking & Cybersecurity vs Web Development & Programming */}
-        <div
-          className={`flex flex-wrap justify-center gap-2.5 mb-12 transition-all duration-700 ${
-            visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
-          }`}
-          role="tablist"
-          aria-label="Experience technical category"
-        >
-          {EXPERIENCE_CATEGORIES.map((category) => {
-            const isActive = activeCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveCategory(category)}
-                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer ${
-                  isActive
-                    ? "border-yellow-400 dark:border-blue-600 bg-yellow-400/15 dark:bg-blue-600/15 text-yellow-400 dark:text-blue-700 font-semibold"
-                    : "bg-gray-800/60 dark:bg-gray-100/80 text-gray-400 dark:text-gray-600 border-gray-700 dark:border-gray-300 hover:border-yellow-400/60 dark:hover:border-blue-400 hover:text-gray-200 dark:hover:text-gray-900"
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-        </div>
+        {/* Subcategory Switcher: ONLY inside Internship Experience */}
+        {activeExperienceType === "Internship" && (
+          <div
+            className={`flex flex-wrap justify-center gap-2.5 mb-12 transition-all duration-700 ${
+              visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+            }`}
+            role="tablist"
+            aria-label="Internship technical category"
+          >
+            {INTERNSHIP_CATEGORIES.map((category) => {
+              const isActive = activeInternshipCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveInternshipCategory(category)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition cursor-pointer ${
+                    isActive
+                      ? "border-yellow-400 dark:border-blue-600 bg-yellow-400/15 dark:bg-blue-600/15 text-yellow-400 dark:text-blue-700 font-semibold"
+                      : "bg-gray-800/60 dark:bg-gray-100/80 text-gray-400 dark:text-gray-600 border-gray-700 dark:border-gray-300 hover:border-yellow-400/60 dark:hover:border-blue-400 hover:text-gray-200 dark:hover:text-gray-900"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Timeline or Empty State */}
         {filteredExperiences.length === 0 ? (
           <div className="max-w-3xl mx-auto border border-gray-700 dark:border-gray-300 rounded-2xl bg-gray-800/50 dark:bg-gray-100 px-6 py-10 text-center space-y-2">
             <p className="text-base font-semibold text-white dark:text-gray-900">
-              No {activeTypeLabel} entries in {activeCategory} yet.
+              {activeExperienceType === "Work"
+                ? `No ${activeTypeLabel} entries added yet.`
+                : `No ${activeTypeLabel} entries in ${activeInternshipCategory} yet.`}
             </p>
             <p className="text-sm text-gray-400 dark:text-gray-600">
-              Select another category or manage entries from the Admin Panel.
+              Select another tab or manage entries from the Admin Panel.
             </p>
           </div>
         ) : (
@@ -234,9 +283,11 @@ const Experience = () => {
               <ExperienceItem
                 key={exp._id || `${exp.company}-${exp.role}-${index}`}
                 visible={visible}
-                icon={getExperienceIcon(exp.role, exp.category)}
+                icon={getExperienceIcon(exp.role, exp.category, exp.experienceType)}
                 title={exp.role}
                 company={exp.company}
+                location={exp.location}
+                employmentType={exp.employmentType}
                 type={exp.type}
                 duration={exp.duration}
                 description={exp.description}
@@ -265,6 +316,8 @@ const ExperienceItem = ({
   icon,
   title,
   company,
+  location,
+  employmentType,
   type,
   duration,
   description,
@@ -295,20 +348,33 @@ const ExperienceItem = ({
           <h4 className="text-lg sm:text-xl font-semibold text-white dark:text-gray-900 break-words">
             {title}
           </h4>
+          {employmentType && (
+            <span className="text-[11px] font-semibold bg-yellow-400/15 text-yellow-400 dark:bg-blue-100 dark:text-blue-700 px-2.5 py-0.5 rounded-full border border-yellow-400/30 dark:border-blue-200">
+              {employmentType}
+            </span>
+          )}
           {type && (
-            <span className="text-[11px] font-semibold bg-gray-700/60 text-yellow-400 dark:bg-blue-100 dark:text-blue-700 px-2.5 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold bg-gray-700/60 text-gray-200 dark:bg-gray-200 dark:text-gray-700 px-2.5 py-0.5 rounded-full">
               {type}
             </span>
           )}
         </div>
 
-        <p className="text-gray-400 dark:text-gray-600 text-sm sm:text-base font-medium break-words">
+        <p className="text-gray-300 dark:text-gray-700 text-sm sm:text-base font-medium break-words">
           {company}
         </p>
 
-        <p className="text-xs sm:text-sm text-gray-300 dark:text-gray-700">
-          {duration}
-        </p>
+        {(location || duration) && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-gray-400 dark:text-gray-600">
+            {location && (
+              <span className="flex items-center gap-1.5">
+                <FaMapMarkerAlt className="text-yellow-400 dark:text-blue-600 text-xs" />
+                {location}
+              </span>
+            )}
+            {duration && <span>{duration}</span>}
+          </div>
+        )}
 
         {description && (
           <p className="text-sm text-gray-300 dark:text-gray-700 leading-relaxed pt-1">

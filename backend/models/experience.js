@@ -14,7 +14,17 @@ const experienceSchema = new mongoose.Schema(
     },
     duration: {
       type: String,
-      required: true,
+      default: "",
+      trim: true
+    },
+    location: {
+      type: String,
+      default: "",
+      trim: true
+    },
+    employmentType: {
+      type: String,
+      default: "",
       trim: true
     },
     description: {
@@ -24,7 +34,7 @@ const experienceSchema = new mongoose.Schema(
     type: {
       type: String,
       required: true,
-      default: "Remote" // Work mode: On-Site, Remote, Hybrid
+      default: "On-Site" // Work mode: On-Site, Remote, Hybrid
     },
     experienceType: {
       type: String,
@@ -34,9 +44,8 @@ const experienceSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      required: true,
-      enum: ["Networking & Cybersecurity", "Web Development & Programming"],
-      default: "Web Development & Programming"
+      enum: ["", "Networking & Cybersecurity", "Web Development & Programming"],
+      default: ""
     },
     responsibilities: {
       type: [String],

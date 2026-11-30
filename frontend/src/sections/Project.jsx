@@ -246,17 +246,12 @@ const ProjectCard = ({ project, visible, delay }) => (
   >
     <div>
       {/* Image */}
-      <div className="overflow-hidden relative">
+      <div className="overflow-hidden">
         <img
           src={project.image}
           alt={project.title}
           className="w-full h-48 object-cover transform group-hover:scale-110 transition duration-700"
         />
-        {project.category && (
-          <span className="absolute top-3 left-3 text-[11px] font-semibold bg-gray-900/85 dark:bg-white/90 text-yellow-400 dark:text-blue-600 px-2.5 py-1 rounded-full border border-gray-700/60 dark:border-gray-300 backdrop-blur-sm">
-            {project.category}
-          </span>
-        )}
       </div>
 
       {/* Content */}
